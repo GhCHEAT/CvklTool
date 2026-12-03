@@ -1,331 +1,271 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CvklOSINT — Real Toolset</title>
-<style>
-  :root {
-    --bg: #0a0e0d;
-    --panel: #0f1512;
-    --border: #1f2a24;
-    --text: #c8d6c0;
-    --muted: #5f7266;
-    --accent: #4ade80;
-    --accent-dim: #1a3d2a;
-    --warn: #f59e0b;
-    --err: #ef4444;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-    font-size: 13px;
-    line-height: 1.5;
-    min-height: 100vh;
-  }
-  header {
-    border-bottom: 1px solid var(--border);
-    padding: 16px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--panel);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  header h1 {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--accent);
-    letter-spacing: 1px;
-  }
-  header h1 span { color: var(--muted); }
-  header .status {
-    font-size: 11px;
-    color: var(--muted);
-  }
-  header .status .dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    margin-right: 6px;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
-  main { padding: 24px; max-width: 1400px; margin: 0 auto; }
-  .section-label {
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    margin: 24px 0 12px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--border);
-  }
-  .section-label:first-child { margin-top: 0; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 8px;
-  }
-  .tool {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 12px 14px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .tool:hover {
-    border-color: var(--accent);
-    background: var(--accent-dim);
-  }
-  .tool .name {
-    font-size: 12px;
-    color: var(--text);
-    font-weight: 500;
-  }
-  .tool .desc {
-    font-size: 10px;
-    color: var(--muted);
-  }
-  .tool.real .badge {
-    font-size: 9px;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-    padding: 0 4px;
-    align-self: flex-start;
-  }
-  .console {
-    background: #060908;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 16px;
-    margin-top: 24px;
-    min-height: 120px;
-    font-size: 12px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    color: var(--muted);
-  }
-  .console .line-ok { color: var(--accent); }
-  .console .line-warn { color: var(--warn); }
-  .console .line-err { color: var(--err); }
-  .console .line-info { color: #6b8a7a; }
-  .input-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .input-row input {
-    flex: 1;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 14px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 12px;
-    outline: none;
-  }
-  .input-row input:focus { border-color: var(--accent); }
-  .input-row button {
-    background: var(--accent-dim);
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    color: var(--accent);
-    padding: 10px 20px;
-    font-family: inherit;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .input-row button:hover { background: var(--accent); color: var(--bg); }
-  .disclaimer {
-    margin-top: 24px;
-    padding: 12px 16px;
-    border-left: 3px solid var(--warn);
-    background: rgba(245, 158, 11, 0.05);
-    font-size: 11px;
-    color: var(--muted);
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntellyByte // OSINT AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #050505; color: #fff; height: 100vh; overflow: hidden; background-image: radial-gradient(circle at 50% 0%, #1a1a2e 0%, #050505 80%); }
+        
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; position: fixed; width: 100%; top: 0; z-index: 100; border-bottom: 1px solid rgba(255, 255, 255, 0.05); background: rgba(5, 5, 5, 0.7); backdrop-filter: blur(10px); }
+        .logo { font-weight: 800; letter-spacing: 2px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .nav-links a { color: #888; text-decoration: none; margin-left: 25px; font-size: 0.8rem; transition: 0.3s; font-weight: 600; letter-spacing: 1px; }
+        .nav-links a:hover { color: #fff; }
+
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; padding: 90px 40px 30px; height: 100vh; max-width: 1600px; margin: 0 auto; }
+        .glass { background: rgba(20, 20, 20, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6); border-radius: 20px; padding: 25px; display: flex; flex-direction: column; overflow: hidden; }
+
+        h1 { font-size: 2rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -1px; }
+        p.subtitle { color: #888; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.4; }
+        .search-box { display: flex; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 5px; transition: 0.3s; }
+        .search-box:focus-within { border-color: #fff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); }
+        .search-box input { flex: 1; background: transparent; border: none; color: #fff; padding: 12px 15px; font-size: 0.95rem; outline: none; font-family: 'JetBrains Mono', monospace; }
+        .search-box button { background: #fff; color: #000; border: none; border-radius: 8px; padding: 0 25px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1.2rem; }
+        .search-box button:hover { background: #ccc; transform: scale(1.05); }
+
+        .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 15px; }
+        .tool-btn { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); color: #888; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: 0.2s; text-align: center; font-family: 'JetBrains Mono', monospace; }
+        .tool-btn:hover, .tool-btn.active { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+
+        #results { margin-top: 15px; flex: 1; background: rgba(0, 0, 0, 0.6); border-radius: 10px; padding: 15px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #4af626; display: none; border: 1px solid rgba(74, 246, 38, 0.2); white-space: pre-wrap; }
+
+        #caseBoard { display: none; margin-top: 15px; flex: 1; background: radial-gradient(circle at center, #111 0%, #000 100%); border-radius: 10px; position: relative; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; min-height: 200px; }
+        .node { position: absolute; background: rgba(0,0,0,0.9); border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 20px; font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; transform: translate(-50%, -50%); z-index: 2; box-shadow: 0 0 15px rgba(0,0,0,0.8); }
+        .node.main { border-color: #fff; color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        .node.danger { border-color: #ff4a4a; color: #ff4a4a; }
+
+        .chat-section { display: flex; flex-direction: column; height: 100%; }
+        .chat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .chat-header .dot { width: 8px; height: 8px; background: #4af626; border-radius: 50%; box-shadow: 0 0 10px #4af626; }
+        .chat-header strong { font-size: 0.9rem; letter-spacing: 1px; }
+        .chat-header span { color: #666; font-size: 0.75rem; margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+        .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; }
+        .message { padding: 10px 15px; border-radius: 12px; max-width: 85%; font-size: 0.85rem; line-height: 1.4; }
+        .message.user { background: #222; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .message.ai { background: rgba(255, 255, 255, 0.05); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid rgba(255,255,255,0.1); }
+        .chat-input { display: flex; margin-top: 10px; gap: 8px; }
+        .chat-input input { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px 15px; color: #fff; outline: none; transition: 0.3s; font-size: 0.9rem; }
+        .chat-input input:focus { border-color: #fff; }
+        .chat-input button { background: #fff; color: #000; border: none; border-radius: 8px; padding: 0 20px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .chat-input button:hover { background: #ccc; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; height: auto; overflow-y: auto; padding: 80px 15px 20px; }
+            body { overflow-y: auto; }
+            .chat-section { height: 400px; }
+        }
+    </style>
 </head>
 <body>
+    <nav>
+        <div class="logo">🐱 INTELLYBYTE</div>
+        <div class="nav-links">
+            <a href="#">PANEL</a>
+            <a href="#">OSINT</a>
+            <a href="#">CHANGELOGS</a>
+            <a href="#">HELP</a>
+        </div>
+    </nav>
 
-<header>
-  <h1>CvklOSINT <span>// real toolset</span></h1>
-  <div class="status"><span class="dot"></span>online — 70 tools</div>
-</header>
+    <div class="container">
+        <div class="glass search-section">
+            <h1>Meet your online self</h1>
+            <p class="subtitle">Type an IP or username. Select a tool to hunt.</p>
+            
+            <div class="search-box">
+                <input type="text" id="targetInput" placeholder="IP o Username (ej: 8.8.8.8, torvalds)" onkeypress="if(event.key==='Enter') runTool()">
+                <button onclick="runTool()">→</button>
+            </div>
 
-<main>
+            <div class="tools-grid">
+                <div class="tool-btn active" onclick="selectTool('shodan', this)">SHODAN</div>
+                <div class="tool-btn" onclick="selectTool('sherlock', this)">SHERLOCK</div>
+                <div class="tool-btn" onclick="selectTool('nmap', this)">NMAP</div>
+            </div>
 
-  <div class="section-label">OSINT — 40 herramientas reales</div>
-  <div class="grid" id="osint-grid"></div>
+            <div id="results"><pre id="resultText" style="white-space: pre-wrap; font-family: inherit;">[*] Selecciona una herramienta y ejecuta.</pre></div>
 
-  <div class="section-label">Hacking — 30 funciones reales (entorno controlado)</div>
-  <div class="grid" id="hack-grid"></div>
+            <div id="caseBoard">
+                <div class="node main" id="mainNode" style="left: 50%; top: 50%;">TARGET</div>
+                <svg id="svgLines" style="position: absolute; width: 100%; height: 100%; top:0; left:0; z-index:1; pointer-events:none;">
+                    <line id="lineIp" x1="50%" y1="50%" x2="20%" y2="20%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
+                    <line id="linePorts" x1="50%" y1="50%" x2="20%" y2="80%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
+                    <line id="lineVulns" x1="50%" y1="50%" x2="80%" y2="20%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
+                </svg>
+                <div class="node" id="nodeIp" style="left: 20%; top: 20%; display:none;">IP</div>
+                <div class="node" id="nodePorts" style="left: 20%; top: 80%; display:none;">PORTS</div>
+                <div class="node danger" id="nodeVulns" style="left: 80%; top: 20%; display:none;">VULNS</div>
+            </div>
+        </div>
 
-  <div class="input-row">
-    <input type="text" id="target" placeholder="target: ip / dominio / email / numero / username">
-    <button onclick="runSelected()">Ejecutar</button>
-  </div>
+        <div class="glass chat-section">
+            <div class="chat-header">
+                <div class="dot"></div>
+                <strong>IntellyByte AI</strong>
+                <span>OSINT Bot</span>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">Pssst. I'm Byte. Ejecuta Shodan, Sherlock o Nmap a la izquierda y analizaré los resultados.</div>
+            </div>
 
-  <div class="console" id="console">
-<span class="line-info">[*] CvklOSINT inicializado.</span>
-<span class="line-info">[*] Selecciona una herramienta y define un target.</span>
-<span class="line-info">[*] Esperando input...</span>
-  </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Pregúntale a la IA..." onkeypress="if(event.key==='Enter') sendChat()">
+                <button onclick="sendChat()">↑</button>
+            </div>
+        </div>
+    </div>
 
-  <div class="disclaimer">
-    Las herramientas OSINT consultan APIs públicas y registros abiertos. Las funciones de hacking son para entornos de prueba propios o con autorización explícita. SS7 no está implementado: no es accesible desde un navegador y no devuelve dirección exacta.
-  </div>
+    <script>
+        // ✅ TU URL DE RENDER YA INTEGRADA AQUÍ
+        const API_BASE = "https://intelbyte-copy.onrender.com"; 
+        
+        let currentTool = 'shodan';
+        let lastContext = {};
 
-</main>
+        function selectTool(tool, btnElement) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('caseBoard').style.display = 'none';
+            document.getElementById('resultText').textContent = "";
+        }
 
-<script>
-const osintTools = [
-  { name: "IP Geo", desc: "Geolocalización de IP vía ip-api", url: "https://ip-api.com/#{target}" },
-  { name: "IP Info", desc: "ASN, carrier, rDNS vía ipinfo.io", url: "https://ipinfo.io/{target}" },
-  { name: "Shodan", desc: "Dispositivos expuestos por IP", url: "https://www.shodan.io/host/{target}" },
-  { name: "Censys", desc: "Certificados y servicios por IP", url: "https://search.censys.io/hosts/{target}" },
-  { name: "WHOIS", desc: "Registro de dominio", url: "https://who.is/whois/{target}" },
-  { name: "DNS Lookup", desc: "Registros DNS vía Google", url: "https://dns.google/query?name={target}" },
-  { name: "MX Records", desc: "Servidores de correo", url: "https://mxtoolbox.com/MXLookup.aspx?domain={target}" },
-  { name: "TXT Records", desc: "Registros TXT y SPF", url: "https://mxtoolbox.com/TXTLookup.aspx?domain={target}" },
-  { name: "NS Records", desc: "Nameservers", url: "https://mxtoolbox.com/NSLookup.aspx?domain={target}" },
-  { name: "Reverse DNS", desc: "PTR de una IP", url: "https://mxtoolbox.com/ReverseLookup.aspx?host={target}" },
-  { name: "Subdomain Enum", desc: "Subdominios vía crt.sh", url: "https://crt.sh/?q=%25.{target}" },
-  { name: "SSL Cert", desc: "Certificado y cadena", url: "https://www.ssllabs.com/ssltest/analyze.html?d={target}" },
-  { name: "HTTP Headers", desc: "Headers de respuesta", url: "https://securityheaders.com/?q={target}" },
-  { name: "Security Headers", desc: "Análisis de cabeceras", url: "https://securityheaders.com/?q={target}" },
-  { name: "Cloudflare Check", desc: "Detecta si usa CF", url: "https://check.cloudflare.com/?domain={target}" },
-  { name: "CMS Detect", desc: "Detector de CMS", url: "https://whatcms.org/?s={target}" },
-  { name: "Domain Age", desc: "Antigüedad del dominio", url: "https://www.whois.com/whois/{target}" },
-  { name: "Robots.txt", desc: "Rutas declaradas", url: "https://{target}/robots.txt" },
-  { name: "Sitemap.xml", desc: "Mapa del sitio", url: "https://{target}/sitemap.xml" },
-  { name: "Google Dork", desc: "Búsqueda avanzada", url: "https://www.google.com/search?q=site:{target}" },
-  { name: "HackerTarget", desc: "Recon pasivo", url: "https://hackertarget.com/ip-tools/?q={target}" },
-  { name: "Email Breach", desc: "Filtraciones vía HIBP", url: "https://haveibeenpwned.com/account/{target}" },
-  { name: "Email Valid", desc: "Validez y MX", url: "https://mxtoolbox.com/emailhealth/{target}" },
-  { name: "Phone Valid", desc: "Validación vía libphonenumber", url: "https://libphonenumber.appspot.com/phonenumberparser?number={target}" },
-  { name: "Phone Info", desc: "Carrier y tipo de línea", url: "https://www.numlookup.com/?number={target}" },
-  { name: "Reverse Phone", desc: "Directorio inverso US", url: "https://www.usphonebook.com/{target}" },
-  { name: "Truecaller", desc: "Identificación de llamadas", url: "https://www.truecaller.com/search/{target}" },
-  { name: "Username Check", desc: "Enumeración vía Sherlock", url: "https://sherlockproject.xyz/?q={target}" },
-  { name: "GitHub User", desc: "Perfil y repos públicos", url: "https://github.com/{target}" },
-  { name: "Reddit User", desc: "Perfil público", url: "https://www.reddit.com/user/{target}" },
-  { name: "Twitter/X User", desc: "Perfil público", url: "https://x.com/{target}" },
-  { name: "Instagram User", desc: "Perfil público", url: "https://www.instagram.com/{target}/" },
-  { name: "TikTok User", desc: "Perfil público", url: "https://www.tiktok.com/@{target}" },
-  { name: "Steam Lookup", desc: "Perfil de Steam", url: "https://steamcommunity.com/id/{target}" },
-  { name: "Twitch User", desc: "Perfil de Twitch", url: "https://www.twitch.tv/{target}" },
-  { name: "Roblox Lookup", desc: "Perfil de Roblox", url: "https://www.roblox.com/search/users?keyword={target}" },
-  { name: "Discord Lookup", desc: "ID a perfil público", url: "https://discordlookup.com/user/{target}" },
-  { name: "Minecraft Server", desc: "Estado del servidor", url: "https://mcsrvstat.us/server/{target}" },
-  { name: "Pastebin Leaks", desc: "Búsqueda en Pastebin", url: "https://psbdmp.ws/search/{target}" },
-  { name: "URL Expander", desc: "Expande URLs acortadas", url: "https://checkshorturl.com/expand/?url={target}" }
-];
+        async function runTool() {
+            const target = document.getElementById('targetInput').value.trim();
+            if (!target) return;
 
-const hackTools = [
-  { name: "Nmap Scan", desc: "Escaneo de puertos", url: "https://nmap.org/book/man-port-scanning-techniques.html" },
-  { name: "Port Scanner", desc: "Escaneo TCP vía Shodan", url: "https://www.shodan.io/search?query=port%3A{target}" },
-  { name: "SQLi Scanner", desc: "sqlmap — inyección SQL", url: "https://github.com/sqlmapproject/sqlmap" },
-  { name: "XSS Scanner", desc: "XSStrike — detección XSS", url: "https://github.com/s0md3v/XSStrike" },
-  { name: "Nuclei", desc: "Escaneo de vulnerabilidades", url: "https://github.com/projectdiscovery/nuclei" },
-  { name: "Nikto", desc: "Escaneo web", url: "https://github.com/sullo/nikto" },
-  { name: "Gobuster", desc: "Enumeración de directorios", url: "https://github.com/OJ/gobuster" },
-  { name: "FFUF", desc: "Fuzzing web rápido", url: "https://github.com/ffuf/ffuf" },
-  { name: "Dirsearch", desc: "Fuerza bruta de rutas", url: "https://github.com/maurosoria/dirsearch" },
-  { name: "WPScan", desc: "Escaneo WordPress", url: "https://github.com/wpscanteam/wpscan" },
-  { name: "Joomscan", desc: "Escaneo Joomla", url: "https://github.com/OWASP/joomscan" },
-  { name: "Hydra", desc: "Fuerza bruta de credenciales", url: "https://github.com/vanhauser-thc/thc-hydra" },
-  { name: "John the Ripper", desc: "Cracking de hashes", url: "https://github.com/openwall/john" },
-  { name: "Hashcat", desc: "Cracking GPU", url: "https://hashcat.net/hashcat/" },
-  { name: "Metasploit", desc: "Framework de exploits", url: "https://github.com/rapid7/metasploit-framework" },
-  { name: "SearchSploit", desc: "Exploit-DB local", url: "https://www.exploit-db.com/search?q={target}" },
-  { name: "Reverse Shell Gen", desc: "Generador de reverse shells", url: "https://www.revshells.com/" },
-  { name: "MSFvenom", desc: "Generación de payloads", url: "https://docs.metasploit.com/docs/using-metasploit/basics/how-to-use-msfvenom.html" },
-  { name: "Beef", desc: "Hook de navegador", url: "https://github.com/beefproject/beef" },
-  { name: "Responder", desc: "Poisoning LLMNR/NBT-NS", url: "https://github.com/lgandx/Responder" },
-  { name: "Impacket", desc: "Protocolos Windows", url: "https://github.com/fortra/impacket" },
-  { name: "CrackMapExec", desc: "Enumeración AD", url: "https://github.com/byt3bl33d3r/CrackMapExec" },
-  { name: "BloodHound", desc: "Mapeo de Active Directory", url: "https://github.com/BloodHoundAD/BloodHound" },
-  { name: "Aircrack-ng", desc: "Auditoría WiFi", url: "https://www.aircrack-ng.org/" },
-  { name: "Bettercap", desc: "MITM y red", url: "https://github.com/bettercap/bettercap" },
-  { name: "Wireshark", desc: "Análisis de tráfico", url: "https://www.wireshark.org/" },
-  { name: "Burp Suite", desc: "Proxy de interceptación", url: "https://portswigger.net/burp" },
-  { name: "OWASP ZAP", desc: "Escáner web", url: "https://www.zaproxy.org/" },
-  { name: "Mitmproxy", desc: "Proxy MITM", url: "https://mitmproxy.org/" },
-  { name: "Empire", desc: "Post-explotación", url: "https://github.com/BC-SECURITY/Empire" }
-];
+            const resultsDiv = document.getElementById('results');
+            const resultText = document.getElementById('resultText');
+            const caseBoard = document.getElementById('caseBoard');
+            
+            resultsDiv.style.display = 'block';
+            caseBoard.style.display = 'none';
+            resultText.textContent = `[*] Ejecutando ${currentTool.toUpperCase()} en ${target}...\n[*] Esperando respuesta de Render...`;
 
-let selectedTool = null;
-const consoleEl = document.getElementById('console');
-const targetEl = document.getElementById('target');
+            try {
+                const res = await fetch(`${API_BASE}/api/${currentTool}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target: target })
+                });
+                
+                if (!res.ok) {
+                    const errData = await res.json();
+                    throw new Error(errData.detail || `HTTP ${res.status}`);
+                }
 
-function buildGrid(containerId, tools, isReal) {
-  const grid = document.getElementById(containerId);
-  tools.forEach((tool, i) => {
-    const div = document.createElement('div');
-    div.className = 'tool' + (isReal ? ' real' : '');
-    div.innerHTML = `
-      <div class="name">${tool.name}</div>
-      <div class="desc">${tool.desc}</div>
-    `;
-    div.onclick = () => {
-      selectedTool = tool;
-      document.querySelectorAll('.tool').forEach(t => t.style.borderColor = '');
-      div.style.borderColor = 'var(--accent)';
-      log(`[*] Seleccionada: ${tool.name}`, 'info');
-    };
-    grid.appendChild(div);
-  });
-}
+                const data = await res.json();
+                
+                if (currentTool === 'nmap') {
+                    resultText.textContent = data.output;
+                } else {
+                    resultText.textContent = JSON.stringify(data, null, 2);
+                }
+                
+                if (currentTool === 'shodan' && data.ip) {
+                    drawCaseBoard(data, target);
+                }
 
-function log(msg, type = 'info') {
-  const span = document.createElement('span');
-  span.className = 'line-' + type;
-  span.textContent = msg + '\n';
-  consoleEl.appendChild(span);
-  consoleEl.scrollTop = consoleEl.scrollHeight;
-}
+                lastContext = { tool: currentTool, target: target, data: data };
+                addAIMessage("He recibido los datos. Analizando...");
+                setTimeout(() => simulateAIResponse(), 800);
 
-function runSelected() {
-  if (!selectedTool) {
-    log('[!] Selecciona una herramienta primero.', 'warn');
-    return;
-  }
-  const target = targetEl.value.trim() || 'example.com';
-  let url = selectedTool.url;
-  if (url.includes('{target}')) {
-    url = url.replace(/\{target\}/g, encodeURIComponent(target));
-    log(`[>] Abriendo ${selectedTool.name} con target: ${target}`, 'ok');
-    window.open(url, '_blank');
-  } else {
-    log(`[>] ${selectedTool.name}: recurso de referencia (sin target dinámico).`, 'ok');
-    window.open(url, '_blank');
-  }
-}
+            } catch (err) {
+                resultText.textContent = `[!] ERROR: ${err.message}\n\n[!] Nota: Render puede tardar 50s en despertar si estaba dormido. Intenta de nuevo.`;
+            }
+        }
 
-buildGrid('osint-grid', osintTools, true);
-buildGrid('hack-grid', hackTools, true);
+        function drawCaseBoard(data, target) {
+            const board = document.getElementById('caseBoard');
+            board.style.display = 'block';
+            document.getElementById('mainNode').textContent = target.substring(0, 12);
 
-targetEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') runSelected();
-});
-</script>
+            if (data.ip) {
+                const n = document.getElementById('nodeIp');
+                n.style.display = 'block'; n.textContent = `IP: ${data.ip}`;
+                document.getElementById('lineIp').style.display = 'block';
+            }
+            if (data.ports && data.ports.length > 0) {
+                const n = document.getElementById('nodePorts');
+                n.style.display = 'block'; n.textContent = `Ports: ${data.ports.slice(0,3).join(', ')}`;
+                document.getElementById('linePorts').style.display = 'block';
+            }
+            if (data.vulns && data.vulns.length > 0) {
+                const n = document.getElementById('nodeVulns');
+                n.style.display = 'block'; n.textContent = `CVEs: ${data.vulns.length}`;
+                document.getElementById('lineVulns').style.display = 'block';
+            }
+        }
+
+        function simulateAIResponse() {
+            if (!lastContext.data || !lastContext.target) return;
+            let response = "";
+            const t = lastContext.target;
+            const d = lastContext.data;
+
+            if (lastContext.tool === 'shodan') {
+                response = `Análisis de Shodan para **${t}**:\n`;
+                response += `📍 Org: ${d.org} | País: ${d.country}\n`;
+                response += `🔓 Puertos: ${d.ports.join(', ')}\n`;
+                if (d.vulns && d.vulns.length > 0) {
+                    response += `⚠️ **ALERTA:** ${d.vulns.length} vulnerabilidades encontradas (${d.vulns.slice(0,3).join(', ')}...). ¡Requiere atención inmediata!`;
+                } else {
+                    response += `✅ No se encontraron CVEs conocidos en Shodan.`;
+                }
+            } 
+            else if (lastContext.tool === 'sherlock') {
+                response = `Análisis de Sherlock para **${t}**:\n`;
+                response += `🔍 Se encontraron ${d.count} perfiles públicos.\n`;
+                if (d.count > 0) {
+                    response += `🔗 Primeros enlaces:\n${d.found_sites.slice(0, 3).join('\n')}\n`;
+                }
+            }
+            else if (lastContext.tool === 'nmap') {
+                response = `Análisis de Nmap para **${t}**:\n`;
+                if (d.output && d.output.includes('open')) {
+                    response += `Se detectaron puertos abiertos. Revisa la terminal para ver los servicios.`;
+                } else {
+                    response += `No se detectaron puertos abiertos comunes.`;
+                }
+            }
+            addAIMessage(response);
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            const chatDiv = document.getElementById('chatMessages');
+            chatDiv.innerHTML += `<div class="message user">${message}</div>`;
+            input.value = '';
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+
+            setTimeout(() => {
+                let reply = "Soy un simulador local. Revisa los datos en la terminal de la izquierda.";
+                const lower = message.toLowerCase();
+                if (lower.includes('shodan')) reply = "Shodan es ideal para ver servicios expuestos. Revisa los puertos abiertos.";
+                if (lower.includes('nmap')) reply = "Nmap escanea puertos. Si hay servicios abiertos, podrías intentar conectarte.";
+                if (lower.includes('sherlock')) reply = "Sherlock busca un username en redes sociales. Prueba variaciones.";
+                addAIMessage(reply);
+            }, 600);
+        }
+
+        function addAIMessage(text) {
+            const chatDiv = document.getElementById('chatMessages');
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'message ai';
+            aiMsg.innerHTML = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            chatDiv.appendChild(aiMsg);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+    </script>
 </body>
 </html>
