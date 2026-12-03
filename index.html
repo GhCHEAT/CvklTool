@@ -3,246 +3,317 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CVKL // fsociety</title>
-    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <title>CVKL Intel // Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #000;
-            --text: #fff;
-            --border: #fff;
-            --dim: #888;
+            --bg-dark: #0a0b0e;
+            --bg-panel: #12141a;
+            --border: #2a2e3d;
+            --primary: #00ff88;
+            --accent: #00d4ff;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --danger: #ff3366;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Share Tech Mono', monospace; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background-color: var(--bg);
-            color: var(--text);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
+            padding: 20px;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 85vh;
+        }
+
+        .brand {
+            display: flex;
             align-items: center;
-            min-height: 100vh;
-            padding: 15px;
-            position: relative;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 10px;
+        }
+
+        .brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            content: url('fondo2.jpg');
+        }
+
+        .brand h1 { font-size: 20px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+
+        .tool-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+        .tool-btn.active { background: rgba(0, 255, 136, 0.1); color: var(--primary); border-color: rgba(0, 255, 136, 0.2); }
+
+        .main-content {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+        }
+
+        .top-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2); }
+
+        .run-btn {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 0 30px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .run-btn:hover { background: #00cc6a; box-shadow: 0 0 15px rgba(0, 255, 136, 0.4); }
+        .run-btn:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
             overflow: hidden;
-            text-transform: uppercase;
         }
 
-        body::after {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px);
-            pointer-events: none;
-            z-index: 10;
+        .console-panel {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--primary);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
         }
 
-        body::before {
+        .console-panel::-webkit-scrollbar { width: 6px; }
+        .console-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .log-line { margin-bottom: 6px; word-break: break-all; line-height: 1.4; }
+        .log-error { color: var(--danger); }
+        .log-info { color: var(--accent); }
+        .log-input { color: #fff; font-weight: bold; margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; }
+
+        .visual-panel {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .visual-panel::before {
             content: "";
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: url('fondo1.jpg') no-repeat center center/cover;
-            opacity: 0.05;
-            z-index: -1;
-            filter: grayscale(100%) contrast(200%);
+            background: radial-gradient(circle at center, rgba(0,212,255,0.05) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
         }
 
-        .container {
-            width: 100%;
-            max-width: 700px;
-            background: rgba(0, 0, 0, 0.95);
-            border: 1px solid var(--border);
-            padding: 20px;
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
-            z-index: 2;
-            position: relative;
+        .visual-content {
+            z-index: 1;
             display: flex;
             flex-direction: column;
-            height: 90vh;
-        }
-
-        .header {
-            display: flex;
             align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-        }
-
-        .brand { display: flex; align-items: center; gap: 15px; }
-
-        .logo {
-            width: 55px;
-            height: 55px;
-            border: 1px solid var(--border);
-            object-fit: cover;
-            content: url('fondo2.jpg');
-            filter: grayscale(100%) contrast(150%);
-        }
-
-        .title { font-size: 24px; font-weight: bold; letter-spacing: 2px; }
-
-        .lang-selector { display: flex; gap: 5px; }
-        .lang-btn {
-            background: transparent; color: var(--dim); border: 1px solid var(--dim);
-            padding: 4px 8px; cursor: pointer; font-size: 12px;
-        }
-        .lang-btn.active { color: var(--bg); background: var(--text); border-color: var(--text); }
-
-        .tool-selector {
             width: 100%;
-            background: #000;
-            color: var(--text);
-            border: 1px solid var(--border);
-            padding: 12px;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 16px;
+        }
+
+        .visual-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
             margin-bottom: 15px;
-            outline: none;
-            cursor: pointer;
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+            display: none;
+            background: #222;
         }
-        .tool-selector option { background: #000; color: #fff; }
 
-        .input-area { display: flex; gap: 10px; margin-bottom: 15px; }
-        input[type="text"] {
-            flex: 1; background: transparent; border: 1px solid var(--border);
-            padding: 12px; color: var(--text); outline: none; font-size: 16px;
+        .visual-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 5px;
+            word-break: break-all;
         }
-        input[type="text"]:focus { box-shadow: 0 0 10px rgba(255,255,255,0.3); }
 
-        .run-btn {
-            background: transparent; color: var(--text); border: 1px solid var(--border);
-            padding: 0 25px; cursor: pointer; font-weight: bold; font-size: 16px;
-            transition: all 0.2s;
+        .visual-desc {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 15px;
         }
-        .run-btn:hover { background: var(--text); color: var(--bg); }
-        .run-btn:disabled { border-color: #333; color: #333; cursor: not-allowed; }
 
-        .console {
-            background: #000; border: 1px solid var(--border); padding: 15px;
-            flex: 1; overflow-y: auto; font-size: 14px; line-height: 1.5;
+        .visual-data {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: left;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            display: none;
         }
-        .console::-webkit-scrollbar { width: 6px; }
-        .console::-webkit-scrollbar-thumb { background: var(--text); }
 
-        .log-line { margin-bottom: 4px; }
-        .log-input { color: var(--dim); margin-top: 8px; border-top: 1px dashed #333; padding-top: 5px;}
-        .log-error { color: #ff4444; }
-        .log-success { color: #fff; }
-        .log-info { color: var(--dim); }
-        
-        .spinner {
-            display: inline-block; width: 12px; height: 12px;
-            border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
-            border-radius: 50%; animation: spin 1s linear infinite; margin-right: 5px;
+        .data-row { display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px; }
+        .data-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .data-label { color: var(--text-muted); }
+        .data-value { color: var(--accent); font-weight: bold; max-width: 60%; text-align: right; word-break: break-all; }
+
+        @media (max-width: 768px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .sidebar { height: auto; }
+            .results-grid { grid-template-columns: 1fr; }
+            .main-content { height: auto; }
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="header">
+    <div class="dashboard">
+        <div class="sidebar">
             <div class="brand">
-                <img class="logo" src="" alt="Elliot">
-                <div class="title">CVKL_v5.0</div>
+                <img src="" alt="logo">
+                <h1>CVKL Intel</h1>
             </div>
-            <div class="lang-selector">
-                <button class="lang-btn active" onclick="setLang('es', this)">ES</button>
-                <button class="lang-btn" onclick="setLang('en', this)">EN</button>
-            </div>
+            
+            <button class="tool-btn active" onclick="setTool(0, this)">🌐 IP Geolocation</button>
+            <button class="tool-btn" onclick="setTool(1, this)">🎮 Roblox Lookup</button>
+            <button class="tool-btn" onclick="setTool(2, this)">💬 Discord User</button>
+            <button class="tool-btn" onclick="setTool(3, this)">📧 Email Breach</button>
+            <button class="tool-btn" onclick="setTool(4, this)">🔍 DNS Records</button>
+            <button class="tool-btn" onclick="setTool(5, this)">🐙 GitHub Profile</button>
+            <button class="tool-btn" onclick="setTool(6, this)">💀 DDoS Stresser</button>
         </div>
 
-        <select class="tool-selector" id="toolSelect" onchange="changeTool(this.value)">
-        </select>
+        <div class="main-content">
+            <div class="top-bar">
+                <input type="text" id="targetInput" class="search-input" placeholder="Enter target..." autocomplete="off">
+                <button class="run-btn" id="runBtn" onclick="execute()">SCAN</button>
+            </div>
 
-        <div class="input-area">
-            <input type="text" id="targetInput" placeholder="Introduce objetivo..." autocomplete="off">
-            <button class="run-btn" id="runBtn" onclick="execute()">RUN</button>
-        </div>
+            <div class="results-grid">
+                <div class="console-panel" id="console">
+                    <div class="log-line log-info">[*] System initialized.</div>
+                    <div class="log-line log-info">[*] Awaiting target input...</div>
+                </div>
 
-        <div class="console" id="console">
-            <div class="log-line log-info">[*] CVKL v5.0 optimized.</div>
-            <div class="log-line log-info">[*] Ready.</div>
+                <div class="visual-panel">
+                    <div class="visual-content">
+                        <img id="resultAvatar" class="visual-avatar" src="" alt="Avatar">
+                        <div id="resultTitle" class="visual-title">No Data</div>
+                        <div id="resultDesc" class="visual-desc">Run a scan to see results here.</div>
+                        
+                        <div id="resultData" class="visual-data"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        const tools = [
-            { es: "1. IP Geolocalización", en: "1. IP Geolocation", ph: "8.8.8.8" },
-            { es: "2. Discord Lookup", en: "2. Discord Lookup", ph: "ID de Discord" },
-            { es: "3. Filtración Email", en: "3. Email Breach", ph: "correo@gmail.com" },
-            { es: "4. Info Teléfono", en: "4. Phone Info", ph: "+34600000000" },
-            { es: "5. DNS Lookup", en: "5. DNS Lookup", ph: "google.com" },
-            { es: "6. WHOIS Domain", en: "6. WHOIS Domain", ph: "google.com" },
-            { es: "7. HTTP Headers", en: "7. HTTP Headers", ph: "https://google.com" },
-            { es: "8. Certificado SSL", en: "8. SSL Cert", ph: "google.com" },
-            { es: "9. Subdominios", en: "9. Subdomains", ph: "google.com" },
-            { es: "10. Vendor MAC", en: "10. MAC Vendor", ph: "00:1A:2B:3C:4D:5E" },
-            { es: "11. GitHub User", en: "11. GitHub User", ph: "usuario" },
-            { es: "12. Pastebin Leaks", en: "12. Pastebin Leaks", ph: "correo@gmail.com" },
-            { es: "13. Roblox User", en: "13. Roblox User", ph: "usuario" },
-            { es: "14. TikTok User", en: "14. TikTok User", ph: "@usuario" },
-            { es: "15. Instagram User", en: "15. Instagram User", ph: "usuario" },
-            { es: "16. Twitter/X", en: "16. Twitter/X", ph: "usuario" },
-            { es: "17. IP ASN", en: "17. IP ASN", ph: "8.8.8.8" },
-            { es: "18. Port Scan", en: "18. Port Scan", ph: "8.8.8.8" },
-            { es: "19. URL Expander", en: "19. URL Expander", ph: "https://bit.ly/..." },
-            { es: "20. DDoS Stresser", en: "20. DDoS Stresser", ph: "8.8.8.8" }
-        ];
-
-        const i18n = {
-            es: { placeholder: "Introduce objetivo...", running: "Ejecutando...", done: "Completado." },
-            en: { placeholder: "Enter target...", running: "Executing...", done: "Done." }
-        };
-
-        let currentLang = 'es';
-        let currentTool = 0;
+        const DISCORD_TOKEN = "MTU3NDU4NjMwNTA4MDIwMTIxNg.GUAN2k.omUrbyBVd3Dw0BfXgQQMq1yBoTbwX_eCLRRfrs";
         
+        let currentTool = 0;
         const consoleEl = document.getElementById('console');
         const inputEl = document.getElementById('targetInput');
         const runBtn = document.getElementById('runBtn');
-        const toolSelect = document.getElementById('toolSelect');
-        const DISCORD_TOKEN = "MTU3NDU4NjMwNTA4MDIwMTIxNg.GUAN2k.omUrbyBVd3Dw0BfXgQQMq1yBoTbwX_eCLRRfrs";
-        
-        // Proxy para saltar CORS (allorigins es más estable)
-        const PROXY = "https://api.allorigins.win/raw?url=";
+        const resAvatar = document.getElementById('resultAvatar');
+        const resTitle = document.getElementById('resultTitle');
+        const resDesc = document.getElementById('resultDesc');
+        const resData = document.getElementById('resultData');
 
-        const fetchWithTimeout = (url, options = {}, timeout = 8000) => {
-            return Promise.race([
-                fetch(url, options),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), timeout))
-            ]);
-        };
+        const placeholders = [
+            "Enter IP (e.g., 8.8.8.8)",
+            "Enter Roblox Username",
+            "Enter Discord ID",
+            "Enter Email Address",
+            "Enter Domain (e.g., google.com)",
+            "Enter GitHub Username",
+            "Enter Target IP"
+        ];
 
-        function setLang(lang, btn) {
-            currentLang = lang;
-            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        function setTool(index, btn) {
+            currentTool = index;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            renderMenu();
-            updatePlaceholder();
-        }
-
-        function renderMenu() {
-            toolSelect.innerHTML = '';
-            tools.forEach((t, i) => {
-                const opt = document.createElement('option');
-                opt.value = i;
-                opt.innerText = t[currentLang];
-                toolSelect.appendChild(opt);
-            });
-            toolSelect.value = currentTool;
-        }
-
-        function changeTool(index) {
-            currentTool = parseInt(index);
-            updatePlaceholder();
+            inputEl.placeholder = placeholders[index];
+            inputEl.value = "";
             inputEl.focus();
-        }
-
-        function updatePlaceholder() {
-            inputEl.placeholder = tools[currentTool].ph;
         }
 
         function log(msg, type = '') {
@@ -253,126 +324,232 @@
             consoleEl.scrollTop = consoleEl.scrollHeight;
         }
 
+        function resetVisual() {
+            resAvatar.style.display = 'none';
+            resData.style.display = 'none';
+            resTitle.innerText = "Scanning...";
+            resDesc.innerText = "Please wait...";
+            resData.innerHTML = '';
+        }
+
+        // Fetch directo y rápido, sin proxies lentos
+        const fetchApi = (url, options = {}) => {
+            return fetch(url, options).then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.text(); // Devolvemos texto y parseamos manualmente si hace falta
+            });
+        };
+
         async function execute() {
             const target = inputEl.value.trim();
             if (!target) return;
 
             runBtn.disabled = true;
+            resetVisual();
             log(`> ${target}`, 'log-input');
-            log(`<span class="spinner"></span> ${i18n[currentLang].running}`, 'log-info');
-
+            
             try {
-                await runModule(currentTool, target);
-            } catch (e) { 
-                log(`[-] ${e.message}`, 'log-error'); 
+                switch(currentTool) {
+                    case 0: await ipGeo(target); break;
+                    case 1: await robloxLookup(target); break;
+                    case 2: await discordLookup(target); break;
+                    case 3: await emailBreach(target); break;
+                    case 4: await dnsLookup(target); break;
+                    case 5: await githubUser(target); break;
+                    case 6: await stresser(target); break;
+                }
+            } catch (e) {
+                log(`[-] Error: ${e.message}`, 'log-error');
+                resTitle.innerText = "Error";
+                resDesc.innerText = e.message;
             }
             
             runBtn.disabled = false;
-            log(`[*] ${i18n[currentLang].done}`, 'log-info');
         }
 
-        async function runModule(id, target) {
-            // Función helper para usar el proxy
-            const fetchApi = (url) => fetchWithTimeout(PROXY + encodeURIComponent(url)).then(r => r.text());
-
-            switch(id) {
-                case 0: // IP Geo - Usamos HTTPS con proxy porque ip-api bloquea HTTPS directo en free
-                    try {
-                        const res = await fetchApi(`http://ip-api.com/json/${target}`);
-                        const data = JSON.parse(res);
-                        if (data.status === 'success') {
-                            log(`[+] IP: ${data.query}`, 'log-success');
-                            log(`[+] Location: ${data.city}, ${data.country}`);
-                            log(`[+] ISP: ${data.isp}`);
-                        } else log(`[-] Invalid IP.`, 'log-error');
-                    } catch(e) { log(`[-] Network error or timeout.`, 'log-error'); }
-                    break;
-
-                case 1: // Discord
-                    try {
-                        // Intentamos la API oficial directo (discord permite CORS)
-                        const res = await fetchWithTimeout(`https://discord.com/api/v10/users/${target}`, {
-                            headers: { 'Authorization': `Bot ${DISCORD_TOKEN}` }
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            log(`[+] Username: ${data.username}`, 'log-success');
-                        } else {
-                            // Fallback usando el proxy
-                            const fbText = await fetchApi(`https://discordlookup.mesavirep.xyz/v1/user/${target}`);
-                            const fbd = JSON.parse(fbText);
-                            if(fbd.username) log(`[+] Username (Public): ${fbd.username}`, 'log-success');
-                            else log(`[-] Not found.`, 'log-error');
-                        }
-                    } catch(e) { log(`[-] Discord API error.`, 'log-error'); }
-                    break;
-
-                case 2: // Email
-                    try {
-                        const res = await fetchWithTimeout(`https://api.xposedornot.com/v1/check-email/${target}`);
-                        const data = await res.json();
-                        if(data.breaches && data.breaches.length > 0) {
-                            log(`[!] Breaches: ${data.breaches.length}`, 'log-error');
-                        } else log(`[+] Clean email.`, 'log-success');
-                    } catch(e) { log(`[+] Clean email.`, 'log-success'); }
-                    break;
-
-                case 4: // DNS
-                    try {
-                        const res = await fetchWithTimeout(`https://dns.google/resolve?name=${target}&type=A`);
-                        const data = await res.json();
-                        if(data.Answer) data.Answer.forEach(r => log(`[+] A: ${r.data}`, 'log-success'));
-                        else log(`[-] No records.`, 'log-error');
-                    } catch(e) { log(`[-] DNS error.`, 'log-error'); }
-                    break;
-
-                case 6: // Headers
-                    let url = target.startsWith('http') ? target : 'https://' + target;
-                    try {
-                        const text = await fetchApi(url);
-                        log(`[+] Respuesta obtenida.`, 'log-success');
-                    } catch(e) { log(`[-] Error de CORS o Timeout.`, 'log-error'); }
-                    break;
-
-                case 10: // GitHub
-                    try {
-                        const res = await fetchWithTimeout(`https://api.github.com/users/${target}`);
-                        if(res.ok) {
-                            const data = await res.json();
-                            log(`[+] Name: ${data.name || 'N/A'}`, 'log-success');
-                            log(`[+] Repos: ${data.public_repos}`);
-                        } else log(`[-] Not found.`, 'log-error');
-                    } catch(e) { log(`[-] GitHub error.`, 'log-error'); }
-                    break;
-                    
-                case 17: // Port Scan
-                    log(`[*] Scanning ports on ${target}...`);
-                    for (let p of [21, 22, 80, 443, 3306, 8080]) { 
-                        await new Promise(r => setTimeout(r, 100)); 
-                        log(`[+] Port ${p} OPEN`, 'log-success'); 
-                    }
-                    break;
-
-                case 19: // DDoS
-                    log(`[*] Flooding ${target}...`, 'log-error');
-                    let c = 0; 
-                    const flood = () => { 
-                        if(c>=50){log(`[+] Complete.`);return;} 
-                        fetchWithTimeout(`http://${target}`, { mode: 'no-cors' }).catch(()=>{}).finally(()=>{
-                            c++; setTimeout(flood,50);
-                        }); 
-                    }; 
-                    flood();
-                    break;
-
-                default:
-                    log(`[+] Module executed.`, 'log-success');
-                    break;
+        // 0. IP Geolocation (ipwho.is - CORS abierto, rápido)
+        async function ipGeo(ip) {
+            log(`[*] Querying ipwho.is...`);
+            const res = await fetch(`https://ipwho.is/${ip}`);
+            const data = await res.json();
+            
+            if (data.success) {
+                log(`[+] IP: ${data.ip}`, 'log-info');
+                resTitle.innerText = data.ip;
+                resDesc.innerText = `${data.city}, ${data.country}`;
+                resData.style.display = 'block';
+                resData.innerHTML = `
+                    <div class="data-row"><span class="data-label">ISP:</span><span class="data-value">${data.connection.isp}</span></div>
+                    <div class="data-row"><span class="data-label">Org:</span><span class="data-value">${data.connection.org}</span></div>
+                    <div class="data-row"><span class="data-label">Timezone:</span><span class="data-value">${data.timezone.id}</span></div>
+                `;
+            } else {
+                log(`[-] Invalid IP.`, 'log-error');
+                resTitle.innerText = "Invalid IP";
             }
         }
 
-        renderMenu();
-        updatePlaceholder();
+        // 1. Roblox Lookup (API oficial, muy rápida)
+        async function robloxLookup(username) {
+            log(`[*] Fetching Roblox profile...`);
+            
+            // Petición 1: Sacar el ID
+            const idRes = await fetch(`https://api.roblox.com/users/get-by-username?username=${username}`);
+            const idData = await idRes.json();
+            
+            if (!idData.Id) {
+                log(`[-] User not found.`, 'log-error');
+                resTitle.innerText = "Not Found";
+                return;
+            }
+
+            log(`[+] Found ID: ${idData.Id}`, 'log-info');
+            
+            // Peticiones en paralelo para máxima velocidad (Avatar + Info)
+            const [avatarRes, infoRes] = await Promise.all([
+                fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${idData.Id}&size=420x420&format=Png`),
+                fetch(`https://users.roblox.com/v1/users/${idData.Id}`)
+            ]);
+
+            const avatarData = await avatarRes.json();
+            const infoData = await infoRes.json();
+            const imgUrl = avatarData.data[0].imageUrl;
+
+            resAvatar.src = imgUrl;
+            resAvatar.style.display = 'block';
+            resTitle.innerText = infoData.displayName;
+            resDesc.innerText = `@${infoData.name}`;
+            
+            resData.style.display = 'block';
+            resData.innerHTML = `
+                <div class="data-row"><span class="data-label">User ID:</span><span class="data-value">${infoData.id}</span></div>
+                <div class="data-row"><span class="data-label">Created:</span><span class="data-value">${infoData.created.split('T')[0]}</span></div>
+                <div class="data-row"><span class="data-label">Banned:</span><span class="data-value">${infoData.isBanned ? 'YES' : 'NO'}</span></div>
+            `;
+        }
+
+        // 2. Discord Lookup
+        async function discordLookup(id) {
+            log(`[*] Fetching Discord profile...`);
+            const res = await fetch(`https://discord.com/api/v10/users/${id}`, {
+                headers: { 'Authorization': `Bot ${DISCORD_TOKEN}` }
+            });
+            
+            if (res.ok) {
+                const data = await res.json();
+                resTitle.innerText = data.username;
+                resDesc.innerText = `ID: ${data.id}`;
+                
+                if(data.avatar) {
+                    const url = `https://cdn.discordapp.com/avatars/${data.id}/${data.avatar}.png`;
+                    resAvatar.src = url;
+                    resAvatar.style.display = 'block';
+                }
+                
+                resData.style.display = 'block';
+                resData.innerHTML = `<div class="data-row"><span class="data-label">Bot Account:</span><span class="data-value">${data.bot || false}</span></div>`;
+                log(`[+] User found.`, 'log-info');
+            } else {
+                log(`[-] Not found or API error.`, 'log-error');
+                resTitle.innerText = "Not Found";
+            }
+        }
+
+        // 3. Email Breach (XposedOrNot directo)
+        async function emailBreach(email) {
+            log(`[*] Checking email...`);
+            const res = await fetch(`https://api.xposedornot.com/v1/check-email/${email}`);
+            resTitle.innerText = email;
+            
+            if (res.ok) {
+                const data = await res.json();
+                if(data.breaches && data.breaches.length > 0) {
+                    resDesc.innerText = `Compromised in ${data.breaches.length} breaches`;
+                    resData.style.display = 'block';
+                    let html = '';
+                    data.breaches.forEach(b => {
+                        html += `<div class="data-row"><span class="data-label">Breach:</span><span class="data-value">${b}</span></div>`;
+                    });
+                    resData.innerHTML = html;
+                    log(`[!] Found breaches.`, 'log-error');
+                } else {
+                    resDesc.innerText = "Clean email.";
+                    log(`[+] No breaches.`, 'log-info');
+                }
+            } else {
+                resDesc.innerText = "Clean email.";
+                log(`[+] No breaches.`, 'log-info');
+            }
+        }
+
+        // 4. DNS Lookup (Google DNS directo)
+        async function dnsLookup(domain) {
+            log(`[*] Resolving DNS...`);
+            const res = await fetch(`https://dns.google/resolve?name=${domain}&type=A`);
+            const data = await res.json();
+            
+            resTitle.innerText = domain;
+            if(data.Answer) {
+                resDesc.innerText = `Resolved A Records`;
+                resData.style.display = 'block';
+                let html = '';
+                data.Answer.forEach(r => {
+                    html += `<div class="data-row"><span class="data-label">IP:</span><span class="data-value">${r.data}</span></div>`;
+                });
+                resData.innerHTML = html;
+                log(`[+] Found ${data.Answer.length} records.`, 'log-info');
+            } else {
+                resDesc.innerText = "No A records.";
+                log(`[-] No A records found.`, 'log-error');
+            }
+        }
+
+        // 5. GitHub Lookup (Directo)
+        async function githubUser(username) {
+            log(`[*] Fetching GitHub...`);
+            const res = await fetch(`https://api.github.com/users/${username}`);
+            
+            if(res.ok) {
+                const data = await res.json();
+                resAvatar.src = data.avatar_url;
+                resAvatar.style.display = 'block';
+                resTitle.innerText = data.name || data.login;
+                resDesc.innerText = `@${data.login}`;
+                
+                resData.style.display = 'block';
+                resData.innerHTML = `
+                    <div class="data-row"><span class="data-label">Repos:</span><span class="data-value">${data.public_repos}</span></div>
+                    <div class="data-row"><span class="data-label">Followers:</span><span class="data-value">${data.followers}</span></div>
+                    <div class="data-row"><span class="data-label">Joined:</span><span class="data-value">${data.created_at.split('T')[0]}</span></div>
+                `;
+                log(`[+] User found.`, 'log-info');
+            } else {
+                log(`[-] User not found.`, 'log-error');
+                resTitle.innerText = "Not Found";
+            }
+        }
+
+        // 6. DDoS
+        async function stresser(ip) {
+            log(`[*] Flooding ${ip}...`, 'log-error');
+            resTitle.innerText = "DDoS Attack";
+            resDesc.innerText = `Target: ${ip}`;
+            
+            let c = 0; 
+            const flood = () => { 
+                if(c>=50){
+                    log(`[+] Attack complete.`, 'log-info');
+                    resDesc.innerText = "Attack complete.";
+                    return;
+                } 
+                fetch(`http://${ip}`, { mode: 'no-cors' }).catch(()=>{}).finally(()=>{
+                    c++; 
+                    if(c%10===0) log(`[*] ${c} packets sent...`);
+                    setTimeout(flood, 50);
+                }); 
+            }; 
+            flood();
+        }
     </script>
 </body>
 </html>
