@@ -205,13 +205,14 @@
         const runBtn = document.getElementById('runBtn');
         const toolSelect = document.getElementById('toolSelect');
         const DISCORD_TOKEN = "MTU3NDU4NjMwNTA4MDIwMTIxNg.GUAN2k.omUrbyBVd3Dw0BfXgQQMq1yBoTbwX_eCLRRfrs";
-        const PROXY = "https://corsproxy.io/?url=";
+        
+        // Proxy para saltar CORS (allorigins es más estable)
+        const PROXY = "https://api.allorigins.win/raw?url=";
 
-        // Timeout de 5 segundos para evitar bloqueos
-        const fetchWithTimeout = (url, options = {}, timeout = 5000) => {
+        const fetchWithTimeout = (url, options = {}, timeout = 8000) => {
             return Promise.race([
                 fetch(url, options),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('Tiempo de espera agotado')), timeout))
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), timeout))
             ]);
         };
 
@@ -271,13 +272,14 @@
         }
 
         async function runModule(id, target) {
+            // Función helper para usar el proxy
             const fetchApi = (url) => fetchWithTimeout(PROXY + encodeURIComponent(url)).then(r => r.text());
 
             switch(id) {
-                case 0: // IP Geo
+                case 0: // IP Geo - Usamos HTTPS con proxy porque ip-api bloquea HTTPS directo en free
                     try {
-                        const res = await fetchWithTimeout(`http://ip-api.com/json/${target}`);
-                        const data = await res.json();
+                        const res = await fetchApi(`http://ip-api.com/json/${target}`);
+                        const data = JSON.parse(res);
                         if (data.status === 'success') {
                             log(`[+] IP: ${data.query}`, 'log-success');
                             log(`[+] Location: ${data.city}, ${data.country}`);
@@ -288,6 +290,7 @@
 
                 case 1: // Discord
                     try {
+                        // Intentamos la API oficial directo (discord permite CORS)
                         const res = await fetchWithTimeout(`https://discord.com/api/v10/users/${target}`, {
                             headers: { 'Authorization': `Bot ${DISCORD_TOKEN}` }
                         });
@@ -295,8 +298,9 @@
                             const data = await res.json();
                             log(`[+] Username: ${data.username}`, 'log-success');
                         } else {
-                            const fb = await fetchApi(`https://discordlookup.mesavirep.xyz/v1/user/${target}`);
-                            const fbd = JSON.parse(fb);
+                            // Fallback usando el proxy
+                            const fbText = await fetchApi(`https://discordlookup.mesavirep.xyz/v1/user/${target}`);
+                            const fbd = JSON.parse(fbText);
                             if(fbd.username) log(`[+] Username (Public): ${fbd.username}`, 'log-success');
                             else log(`[-] Not found.`, 'log-error');
                         }
