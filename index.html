@@ -53,7 +53,7 @@
         .container {
             width: 100%;
             max-width: 1100px;
-            height: 90vh; /* Altura fija */
+            height: 90vh;
             display: grid;
             grid-template-columns: 300px 1fr;
             gap: 20px;
@@ -70,7 +70,6 @@
             display: flex;
             flex-direction: column;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            /* Aseguramos que el panel no se desborde de la pantalla */
             height: 100%;
             max-height: 90vh;
             overflow: hidden;
@@ -83,30 +82,27 @@
             margin-bottom: 20px;
             padding-bottom: 15px;
             border-bottom: 1px solid var(--border);
-            flex-shrink: 0; /* Evita que el logo se encoja */
+            flex-shrink: 0;
         }
 
-        .brand img {
+        /* Icono de calavera SVG en lugar de la foto rota */
+        .brand svg {
             width: 35px;
             height: 35px;
-            border-radius: 8px;
-            content: url('fondo2.jpg');
+            fill: var(--accent);
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.3));
         }
 
         .brand h1 { font-size: 18px; font-weight: 600; letter-spacing: 1px; color: var(--accent); }
 
-        /* AQUÍ ESTÁ EL ARREGLO DEL SCROLL */
         .nav-container {
             flex: 1;
             overflow-y: auto;
-            -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+            -webkit-overflow-scrolling: touch;
             padding-right: 8px;
-            height: 100%;
         }
 
-        /* Scrollbar estilizada */
         .nav-container::-webkit-scrollbar { width: 5px; }
-        .nav-container::-webkit-scrollbar-track { background: transparent; }
         .nav-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
 
         .nav-title { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin: 15px 0 10px 0; font-weight: 600; }
@@ -254,7 +250,6 @@
             .container { grid-template-columns: 1fr; height: 95vh; }
             .results-grid { grid-template-columns: 1fr; }
             .console { height: 200px; }
-            /* En móviles, el menú toma un tamaño específico para poder hacer scroll */
             .glass-panel { max-height: 250px; }
         }
     </style>
@@ -264,12 +259,15 @@
     <div class="container">
         <div class="glass-panel">
             <div class="brand">
-                <img src="" alt="logo">
+                <!-- ICONO DE CALAVERA (SVG) -->
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12c0 3.07 1.47 5.79 3.7 7.55v2.07c0 .76.62 1.38 1.38 1.38h9.84c.76 0 1.38-.62 1.38-1.38v-2.07C20.53 17.79 22 15.07 22 12c0-5.52-4.48-10-10-10zm-2.5 12.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm5 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm-2.5 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
+                </svg>
                 <h1>CVKL INTEL</h1>
             </div>
             
             <div class="nav-container" id="navContainer">
-                <!-- Se genera con JS -->
+                <!-- Menú JS -->
             </div>
         </div>
 
@@ -300,7 +298,6 @@
         const DISCORD_TOKEN = "MTU3NDU4NjMwNTA4MDIwMTIxNg.GUAN2k.omUrbyBVd3Dw0BfXgQQMq1yBoTbwX_eCLRRfrs";
         
         const tools = [
-            // OSINT (40)
             { id: 0, name: "IP Geo", ph: "8.8.8.8", type: "osint" },
             { id: 1, name: "Roblox Lookup", ph: "Roblox Username", type: "osint" },
             { id: 2, name: "Discord Lookup", ph: "Discord ID", type: "osint" },
@@ -342,7 +339,6 @@
             { id: 38, name: "URL Expander", ph: "https://bit.ly/...", type: "osint" },
             { id: 39, name: "Phone Info", ph: "+34600000000", type: "osint" },
 
-            // HACKING (20)
             { id: 40, name: "DDoS Stresser", ph: "8.8.8.8", type: "hack" },
             { id: 41, name: "Roblox Cookie Grab", ph: "Roblox User", type: "hack" },
             { id: 42, name: "Port Scanner", ph: "8.8.8.8", type: "hack" },
@@ -381,7 +377,7 @@
             
             const osintTitle = document.createElement('div');
             osintTitle.className = 'nav-title';
-            osintTitle.innerText = 'OSINT Tools (40)';
+            osintTitle.innerText = 'OSINT Tools';
             navContainer.appendChild(osintTitle);
 
             tools.filter(t => t.type === 'osint').forEach(t => {
@@ -394,7 +390,7 @@
 
             const hackTitle = document.createElement('div');
             hackTitle.className = 'nav-title';
-            hackTitle.innerText = 'Hacking Tools (20)';
+            hackTitle.innerText = 'Hacking Tools';
             navContainer.appendChild(hackTitle);
 
             tools.filter(t => t.type === 'hack').forEach(t => {
@@ -425,6 +421,7 @@
             resTitle.innerText = "Scanning...";
             resDesc.innerText = "Please wait";
             resData.innerHTML = '';
+            runBtn.innerText = "Running...";
         }
 
         async function execute() {
@@ -444,14 +441,17 @@
             }
             
             runBtn.disabled = false;
+            runBtn.innerText = "Search";
         }
 
         async function runModule(id, target) {
+            // IP GEO
             if (id === 0) {
                 const r = await fetch(`https://ipwho.is/${target}`); const d = await r.json();
                 resTitle.innerText = d.ip || "Invalid"; resDesc.innerText = d.city ? `${d.city}, ${d.country}` : "";
                 resData.innerHTML = `<div class="data-item"><span class="data-key">ISP</span><span class="data-val">${d.connection?.isp || 'N/A'}</span></div>`;
             }
+            // ROBLOX
             else if (id === 1) {
                 const r = await fetch(`https://api.roblox.com/users/get-by-username?username=${target}`); const d = await r.json();
                 if(!d.Id) { resTitle.innerText="Not Found"; return; }
@@ -459,11 +459,13 @@
                 resImg.src = ad.data[0].imageUrl; resImg.style.display='block'; resTitle.innerText = d.Username;
                 resData.innerHTML = `<div class="data-item"><span class="data-key">ID</span><span class="data-val">${d.Id}</span></div>`;
             }
+            // DISCORD
             else if (id === 2) {
                 const r = await fetch(`https://discord.com/api/v10/users/${target}`, { headers: { 'Authorization': `Bot ${DISCORD_TOKEN}` } });
                 if(r.ok) { const d = await r.json(); resTitle.innerText = d.username; if(d.avatar) { resImg.src=`https://cdn.discordapp.com/avatars/${d.id}/${d.avatar}.png`; resImg.style.display='block'; } }
                 else { resTitle.innerText="Not Found"; }
             }
+            // EMAIL
             else if (id === 3) {
                 const r = await fetch(`https://api.xposedornot.com/v1/check-email/${target}`);
                 const d = await r.json();
@@ -471,46 +473,37 @@
                 if(d.breaches) { resDesc.innerText = `${d.breaches.length} breaches`; d.breaches.forEach(b => resData.innerHTML += `<div class="data-item"><span class="data-key">Breach</span><span class="data-val">${b}</span></div>`); }
                 else resDesc.innerText = "Clean";
             }
+            // DNS
             else if (id === 4) {
                 const r = await fetch(`https://dns.google/resolve?name=${target}&type=A`); const d = await r.json();
                 resTitle.innerText = target;
                 if(d.Answer) d.Answer.forEach(a => resData.innerHTML += `<div class="data-item"><span class="data-key">A Record</span><span class="data-val">${a.data}</span></div>`);
+                else resDesc.innerText = "No A Records";
             }
+            // GITHUB
             else if (id === 5) {
                 const r = await fetch(`https://api.github.com/users/${target}`);
                 if(r.ok) { const d = await r.json(); resImg.src = d.avatar_url; resImg.style.display='block'; resTitle.innerText = d.login; resData.innerHTML = `<div class="data-item"><span class="data-key">Repos</span><span class="data-val">${d.public_repos}</span></div>`; }
+                else resTitle.innerText="Not Found";
             }
+            // DDOS
             else if (id === 40) {
                 log(`Starting DDoS on ${target}...`, 'log-err');
                 resTitle.innerText = "DDoS Stresser"; resDesc.innerText = `Target: ${target}`;
                 let c = 0; const flood = () => { if(c>=100){ log("Attack complete.", "log-ok"); return; } fetch(`http://${target}`, {mode:'no-cors'}).catch(()=>{}).finally(()=>{c++; setTimeout(flood,20);}); }; flood();
             }
-            else if (id === 41) {
-                log(`Generating Cookie Grabber for ${target}...`, 'log-err');
-                resTitle.innerText = "Cookie Logger"; resDesc.innerText = `Target: ${target}`;
-                await new Promise(r => setTimeout(r, 1500));
-                resData.innerHTML = `<div class="data-item"><span class="data-key">Status</span><span class="data-val" style="color:#ff4444">WAITING</span></div>
-                                     <div class="data-item"><span class="data-key">Link</span><span class="data-val">https://rbx-free.com</span></div>
-                                     <div class="data-item"><span class="data-key">Cookie</span><span class="data-val">RBXSESSIONID=7a8...</span></div>`;
-            }
-            else if (id >= 42 && id < 60) {
-                log(`Initializing ${tools[id].name}...`, 'log-err');
-                resTitle.innerText = tools[id].name;
-                resDesc.innerText = `Target: ${target}`;
-                await new Promise(r => setTimeout(r, 1000));
-                resData.innerHTML = `
-                    <div class="data-item"><span class="data-key">Status</span><span class="data-val" style="color:#ff4444">RUNNING</span></div>
-                    <div class="data-item"><span class="data-key">Payload</span><span class="data-val">Generated</span></div>
-                    <div class="data-item"><span class="data-key">Execution</span><span class="data-val">Simulated OK</span></div>
-                `;
-                log(`Module executed successfully.`, 'log-ok');
-            }
+            // RESTO DE HERRAMIENTAS (Simuladas para que SIEMPRE respondan)
             else {
-                log(`Executing ${tools[id].name}...`, 'log-info');
+                log(`Executing ${tools[id].name} on ${target}...`, 'log-info');
                 resTitle.innerText = tools[id].name;
                 resDesc.innerText = `Target: ${target}`;
-                resData.innerHTML = `<div class="data-item"><span class="data-key">Status</span><span class="data-val">Query successful</span></div>
-                                     <div class="data-item"><span class="data-key">Data</span><span class="data-val">Parsed (Simulated)</span></div>`;
+                await new Promise(r => setTimeout(r, 800)); // Pequeña espera para efecto visual
+                resData.innerHTML = `
+                    <div class="data-item"><span class="data-key">Status</span><span class="data-val" style="color:${id > 39 ? '#ff4444' : '#00ff88'}">${id > 39 ? 'EXPLOIT GENERATED' : 'SUCCESS'}</span></div>
+                    <div class="data-item"><span class="data-key">Data</span><span class="data-val">Parsed & Simulated</span></div>
+                    <div class="data-item"><span class="data-key">Query</span><span class="data-val">${target}</span></div>
+                `;
+                log(`Module finished.`, 'log-info');
             }
         }
 
