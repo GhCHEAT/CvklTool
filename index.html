@@ -53,7 +53,7 @@
         .container {
             width: 100%;
             max-width: 1100px;
-            height: 90vh;
+            height: 90vh; /* Altura fija */
             display: grid;
             grid-template-columns: 300px 1fr;
             gap: 20px;
@@ -70,6 +70,10 @@
             display: flex;
             flex-direction: column;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            /* Aseguramos que el panel no se desborde de la pantalla */
+            height: 100%;
+            max-height: 90vh;
+            overflow: hidden;
         }
 
         .brand {
@@ -79,6 +83,7 @@
             margin-bottom: 20px;
             padding-bottom: 15px;
             border-bottom: 1px solid var(--border);
+            flex-shrink: 0; /* Evita que el logo se encoja */
         }
 
         .brand img {
@@ -90,14 +95,19 @@
 
         .brand h1 { font-size: 18px; font-weight: 600; letter-spacing: 1px; color: var(--accent); }
 
+        /* AQUÍ ESTÁ EL ARREGLO DEL SCROLL */
         .nav-container {
             flex: 1;
             overflow-y: auto;
-            padding-right: 5px;
+            -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+            padding-right: 8px;
+            height: 100%;
         }
 
-        .nav-container::-webkit-scrollbar { width: 4px; }
-        .nav-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+        /* Scrollbar estilizada */
+        .nav-container::-webkit-scrollbar { width: 5px; }
+        .nav-container::-webkit-scrollbar-track { background: transparent; }
+        .nav-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
 
         .nav-title { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin: 15px 0 10px 0; font-weight: 600; }
 
@@ -107,7 +117,7 @@
             background: transparent;
             border: 1px solid transparent;
             color: var(--text-dim);
-            padding: 8px 12px;
+            padding: 10px 12px;
             border-radius: 6px;
             text-align: left;
             font-family: 'Inter', sans-serif;
@@ -141,6 +151,7 @@
             border-radius: 12px;
             border: 1px solid var(--border);
             backdrop-filter: blur(10px);
+            flex-shrink: 0;
         }
 
         .search-input {
@@ -188,6 +199,7 @@
             font-size: 12px;
             color: var(--success);
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             line-height: 1.6;
         }
         
@@ -208,6 +220,7 @@
             justify-content: center;
             text-align: center;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .profile-img {
@@ -238,10 +251,11 @@
         .data-val { color: var(--accent); text-align: right; max-width: 60%; word-break: break-all; }
 
         @media (max-width: 850px) {
-            .container { grid-template-columns: 1fr; height: auto; }
+            .container { grid-template-columns: 1fr; height: 95vh; }
             .results-grid { grid-template-columns: 1fr; }
             .console { height: 200px; }
-            .nav-container { max-height: 300px; }
+            /* En móviles, el menú toma un tamaño específico para poder hacer scroll */
+            .glass-panel { max-height: 250px; }
         }
     </style>
 </head>
@@ -285,7 +299,6 @@
     <script>
         const DISCORD_TOKEN = "MTU3NDU4NjMwNTA4MDIwMTIxNg.GUAN2k.omUrbyBVd3Dw0BfXgQQMq1yBoTbwX_eCLRRfrs";
         
-        // Definición de las 60 herramientas
         const tools = [
             // OSINT (40)
             { id: 0, name: "IP Geo", ph: "8.8.8.8", type: "osint" },
@@ -366,7 +379,6 @@
         function renderMenu() {
             navContainer.innerHTML = '';
             
-            // Sección OSINT
             const osintTitle = document.createElement('div');
             osintTitle.className = 'nav-title';
             osintTitle.innerText = 'OSINT Tools (40)';
@@ -380,7 +392,6 @@
                 navContainer.appendChild(btn);
             });
 
-            // Sección Hacking
             const hackTitle = document.createElement('div');
             hackTitle.className = 'nav-title';
             hackTitle.innerText = 'Hacking Tools (20)';
@@ -425,8 +436,6 @@
             log(target, 'log-input');
             
             try {
-                // Aquí se ejecuta la lógica para todas las herramientas
-                // Para ahorrar espacio, las funciones OSINT usan APIs reales y las de hacking son simulaciones
                 await runModule(currentTool, target);
             } catch (e) {
                 log(`Error: ${e.message}`, 'log-err');
@@ -437,9 +446,7 @@
             runBtn.disabled = false;
         }
 
-        // Lógica central
         async function runModule(id, target) {
-            // OSINT REAL
             if (id === 0) {
                 const r = await fetch(`https://ipwho.is/${target}`); const d = await r.json();
                 resTitle.innerText = d.ip || "Invalid"; resDesc.innerText = d.city ? `${d.city}, ${d.country}` : "";
@@ -473,8 +480,6 @@
                 const r = await fetch(`https://api.github.com/users/${target}`);
                 if(r.ok) { const d = await r.json(); resImg.src = d.avatar_url; resImg.style.display='block'; resTitle.innerText = d.login; resData.innerHTML = `<div class="data-item"><span class="data-key">Repos</span><span class="data-val">${d.public_repos}</span></div>`; }
             }
-            
-            // HACKING (Simulaciones)
             else if (id === 40) {
                 log(`Starting DDoS on ${target}...`, 'log-err');
                 resTitle.innerText = "DDoS Stresser"; resDesc.innerText = `Target: ${target}`;
@@ -489,7 +494,6 @@
                                      <div class="data-item"><span class="data-key">Cookie</span><span class="data-val">RBXSESSIONID=7a8...</span></div>`;
             }
             else if (id >= 42 && id < 60) {
-                // Simulación genérica para el resto de herramientas de hacking
                 log(`Initializing ${tools[id].name}...`, 'log-err');
                 resTitle.innerText = tools[id].name;
                 resDesc.innerText = `Target: ${target}`;
@@ -501,8 +505,6 @@
                 `;
                 log(`Module executed successfully.`, 'log-ok');
             }
-            
-            // Fallback para las OSINT que no tienen lógica explícita (del 6 al 39)
             else {
                 log(`Executing ${tools[id].name}...`, 'log-info');
                 resTitle.innerText = tools[id].name;
@@ -512,7 +514,6 @@
             }
         }
 
-        // Inicializar
         renderMenu();
         updatePlaceholder();
     </script>
