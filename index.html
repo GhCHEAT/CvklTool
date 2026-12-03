@@ -44,7 +44,6 @@
             background-size: 100% 100%, 40px 40px, 40px 40px;
         }
 
-        /* HEADER / NAVBAR */
         header {
             display: flex;
             justify-content: space-between;
@@ -104,10 +103,9 @@
             color: var(--text-primary);
         }
 
-        /* HERO SECTION */
         .hero {
             text-align: center;
-            max-width: 780px;
+            max-width: 820px;
             margin: 34px auto 26px;
             padding: 0 20px;
         }
@@ -151,11 +149,10 @@
             color: var(--text-secondary);
             font-size: 14px;
             line-height: 1.6;
-            max-width: 580px;
+            max-width: 600px;
             margin: 0 auto 24px;
         }
 
-        /* SEARCH BAR */
         .search-wrapper {
             position: relative;
             max-width: 620px;
@@ -220,14 +217,13 @@
             text-transform: uppercase;
         }
 
-        /* MODULE SELECTOR PILLS */
         .modules-bar {
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
             gap: 8px;
             margin: 20px auto 6px;
-            max-width: 780px;
+            max-width: 820px;
         }
 
         .module-pill {
@@ -248,7 +244,6 @@
             background: #202024;
         }
 
-        /* MAIN WORKSPACE */
         .workspace {
             display: grid;
             grid-template-columns: 1.15fr 0.85fr;
@@ -280,7 +275,6 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        /* FEED / PIVOT ROWS */
         .feed-container {
             display: flex;
             flex-direction: column;
@@ -305,7 +299,7 @@
 
         .pivot-row {
             display: grid;
-            grid-template-columns: 105px 1fr auto;
+            grid-template-columns: 115px 1fr auto;
             align-items: center;
             padding: 11px 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -367,7 +361,6 @@
             color: var(--text-primary);
         }
 
-        /* RIGHT PANEL: CASE BOARD / GRAPH */
         .case-board {
             position: relative;
             height: 380px;
@@ -421,7 +414,6 @@
             white-space: nowrap;
         }
 
-        /* FLOATING ASSISTANT WIDGET */
         .sidekick-badge {
             position: fixed;
             bottom: 20px;
@@ -477,12 +469,14 @@
                  id="brandLogo">
             <div>
                 <div class="brand-text">CVKLTOOL</div>
-                <div class="brand-sub">OSINT ENGINE // v3.2</div>
+                <div class="brand-sub">OSINT ENGINE // v3.3</div>
             </div>
         </div>
 
         <nav class="top-right-menu">
             <a class="active" onclick="setMode('auto')">PANEL</a>
+            <a onclick="setMode('discord')">DISCORD LOOKUP</a>
+            <a onclick="setMode('phone')">PHONE OSINT</a>
             <a onclick="setMode('username')">USERNAME HUNT</a>
             <a onclick="setMode('domain')">DOMAIN / DNS</a>
             <a onclick="setMode('ip')">IP / SHODAN</a>
@@ -499,19 +493,20 @@
         </div>
         <h1>Meet your online trace</h1>
         <p>
-            Introduce un objetivo (usuario, correo, dominio, dirección IP, teléfono o token) y presiona Enter. 
-            El motor detectará el tipo de entidad automáticamente y ejecutará consultas en fuentes públicas.
+            Introduce un objetivo (Discord ID/usuario, teléfono con código de país, correo, dominio, IP o token) y presiona Enter.
         </p>
 
         <div class="search-wrapper">
             <span class="search-icon">⌕</span>
-            <input type="text" id="targetInput" class="search-box" placeholder="Email, username, IP, domain, phone or Base64..." autocomplete="off">
+            <input type="text" id="targetInput" class="search-box" placeholder="Discord ID, +1809..., email, username, IP or domain..." autocomplete="off">
             <button class="search-btn" onclick="runOsint()">→</button>
         </div>
         <div class="search-meta" id="detectedTypeLabel">AUTO-DETECTS TYPE &nbsp;·&nbsp; CLIENT-SIDE RECON</div>
 
         <div class="modules-bar">
             <button class="module-pill active" data-mode="auto" onclick="setMode('auto')">Auto-Detect</button>
+            <button class="module-pill" data-mode="discord" onclick="setMode('discord')">Discord Lookup</button>
+            <button class="module-pill" data-mode="phone" onclick="setMode('phone')">Phone OSINT</button>
             <button class="module-pill" data-mode="username" onclick="setMode('username')">Username</button>
             <button class="module-pill" data-mode="email" onclick="setMode('email')">Email</button>
             <button class="module-pill" data-mode="domain" onclick="setMode('domain')">Domain / SSL</button>
@@ -522,7 +517,6 @@
     </section>
 
     <main class="workspace">
-        <!-- LEFT PANEL: INTELLIGENCE FEED -->
         <div class="panel-left">
             <div class="panel-header">
                 <span>CVKL INTELLIGENCE STREAM</span>
@@ -532,17 +526,14 @@
             <div class="feed-container" id="feedContainer">
                 <div class="query-bubble">print("Hello World") — Sistema listo.</div>
                 <div class="ai-note">
-                    Escribe cualquier dato arriba para iniciar el rastreo:<br>
-                    • <b>IP:</b> <code>8.8.8.8</code> (Geolocalización + Puertos abiertos vía Shodan InternetDB)<br>
-                    • <b>Dominio:</b> <code>github.com</code> (Registros DNS + Subdominios SSL crt.sh + Wayback)<br>
-                    • <b>Username:</b> <code>torvalds</code> (Perfil real de GitHub + Rastreo en plataformas)<br>
-                    • <b>Email:</b> <code>ejemplo@gmail.com</code> (Verificación Gravatar + Dorks de filtraciones)<br>
-                    • <b>Decode:</b> Pega un texto en <code>Base64</code> o un token <code>JWT</code> para inspeccionarlo.
+                    Ejemplos rápidos de uso:<br>
+                    • <b>Discord ID:</b> <code>175928176673935360</code> (Decodifica fecha exacta de creación del Snowflake + pivots)<br>
+                    • <b>Teléfono:</b> <code>+18095550199</code> (País, zona/área aproximada, tipo de línea + pivots)<br>
+                    • <b>IP / Dominio / Username / Email:</b> Análisis automático en fuentes abiertas.
                 </div>
             </div>
         </div>
 
-        <!-- RIGHT PANEL: CASE BOARD / GRAPH -->
         <div class="panel-right">
             <div class="panel-header">
                 <span>CASE BOARD</span>
@@ -598,10 +589,12 @@
                 btn.classList.toggle('active', btn.dataset.mode === mode);
             });
             const placeholders = {
-                auto: "Email, username, IP, domain, phone or Base64...",
-                username: "Ingresa un nombre de usuario (ej. nightm)...",
-                domain: "Ingresa un dominio sin https (ej. tesla.com)...",
-                ip: "Ingresa una dirección IPv4 (ej. 1.1.1.1)...",
+                auto: "Discord ID, +1809..., email, username, IP or domain...",
+                discord: "Ingresa un Discord Snowflake ID (17-20 dígitos) o handle...",
+                phone: "Ingresa número con código de país (ej. +18095551234)...",
+                username: "Ingresa un nombre de usuario (ej. torvalds)...",
+                domain: "Ingresa un dominio sin https (ej. github.com)...",
+                ip: "Ingresa una dirección IPv4 (ej. 8.8.8.8)...",
                 email: "Ingresa un correo electrónico...",
                 dorks: "Ingresa un nombre, correo o palabra clave para Dorks...",
                 decode: "Pega un string Base64 o token JWT (eyJ...)..."
@@ -611,17 +604,19 @@
         }
 
         function detectEntityType(query) {
+            const discordSnowflakeRegex = /^\d{17,20}$/;
             const ipRegex = /^(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)*[a-zA-Z0-9][a-zA-Z0-9-_]+\.[a-zA-Z]{2,11}?$/;
-            const phoneRegex = /^\+?[0-9\s\-()]{7,16}$/;
+            const phoneRegex = /^\+[0-9\s\-()]{7,18}$/;
             const jwtRegex = /^eyJ[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*$/;
 
             if (jwtRegex.test(query)) return 'decode';
+            if (discordSnowflakeRegex.test(query)) return 'discord';
             if (ipRegex.test(query)) return 'ip';
             if (emailRegex.test(query)) return 'email';
             if (domainRegex.test(query)) return 'domain';
-            if (phoneRegex.test(query) && query.replace(/\D/g, '').length >= 7) return 'phone';
+            if (phoneRegex.test(query)) return 'phone';
             return 'username';
         }
 
@@ -735,7 +730,11 @@
             let graphNodes = [];
 
             try {
-                if (type === 'ip') {
+                if (type === 'discord') {
+                    analyzeDiscord(rawQuery, graphNodes);
+                } else if (type === 'phone') {
+                    analyzePhone(rawQuery, graphNodes);
+                } else if (type === 'ip') {
                     await analyzeIP(rawQuery, graphNodes);
                 } else if (type === 'domain') {
                     await analyzeDomain(rawQuery, graphNodes);
@@ -743,8 +742,6 @@
                     await analyzeUsername(rawQuery, graphNodes);
                 } else if (type === 'email') {
                     await analyzeEmail(rawQuery, graphNodes);
-                } else if (type === 'phone') {
-                    analyzePhone(rawQuery, graphNodes);
                 } else if (type === 'dorks') {
                     generateDorks(rawQuery, graphNodes);
                 } else if (type === 'decode') {
@@ -757,6 +754,102 @@
             renderCaseBoard({ type: type.toUpperCase(), value: rawQuery }, graphNodes);
             const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
             scanTimer.textContent = `DONE · ${elapsed}s`;
+        }
+
+        // MÓDULO DISCORD LOOKUP (Snowflake decoder + pivots)
+        function analyzeDiscord(target, graphNodes) {
+            const isSnowflake = /^\d{17,20}$/.test(target);
+            if (isSnowflake) {
+                try {
+                    const idBig = BigInt(target);
+                    const discordEpoch = 1420070400000n;
+                    const timestampMs = Number((idBig >> 22n) + discordEpoch);
+                    const createdDate = new Date(timestampMs);
+                    const workerId = Number((idBig & 0x3E0000n) >> 17n);
+                    const processId = Number((idBig & 0x1F000n) >> 12n);
+                    const increment = Number(idBig & 0xFFFn);
+
+                    const formattedDate = createdDate.toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'medium' });
+                    addPivotRow('CREATED AT', formattedDate, 'Snowflake Epoch');
+                    addPivotRow('BINARY BITS', `W:${workerId} · P:${processId} · #${increment}`, 'Internal Shard');
+                    graphNodes.push({ type: 'CREATED', value: createdDate.toISOString().slice(0, 10) });
+                    graphNodes.push({ type: 'SHARD', value: `W${workerId}-P${processId}` });
+                } catch (e) {
+                    addPivotRow('SNOWFLAKE', 'Error al decodificar bits', 'Invalid BigInt');
+                }
+            } else {
+                addPivotRow('HANDLE', target.replace(/^@/, ''), 'Username / Tag');
+                graphNodes.push({ type: 'HANDLE', value: target });
+            }
+
+            addNote('Discord no expone datos privados de usuarios/servidores sin token de sesión en el navegador. Usa los pivots de abajo para buscar menciones públicas, pastes, repositorios y bots OSINT.');
+            graphNodes.push({ type: 'PIVOTS', value: 'Google / GitHub / Pastes' });
+
+            const q = encodeURIComponent(target);
+            addActionLinks([
+                { label: 'Google Exact ID', url: `https://www.google.com/search?q="${q}"` },
+                { label: 'Discord Mentions Dork', url: `https://www.google.com/search?q=(site:discord.com+OR+site:discord.gg+OR+site:disboard.org)+"${q}"` },
+                { label: 'GitHub Code Search', url: `https://github.com/search?q="${q}"&type=code` },
+                { label: 'Pastes & Leaks Dork', url: `https://www.google.com/search?q=(site:pastebin.com+OR+site:rentry.co+OR+site:ghostbin.com)+"${q}"` },
+                { label: 'Discord.id Decoder', url: `https://discord.id/` }
+            ]);
+        }
+
+        // MÓDULO PHONE OSINT (Prefijos, área aproximada, formato y pivots)
+        function analyzePhone(phone, graphNodes) {
+            const digitsOnly = phone.replace(/\D/g, '');
+            if (digitsOnly.length < 7) {
+                addPivotRow('PHONE ERROR', 'Número demasiado corto o inválido', 'Check E.164');
+                return;
+            }
+
+            const prefijos = [
+                { code: '1809', country: 'República Dominicana', region: 'Área NANP (Santo Domingo / Nacional)', type: 'Móvil / Fijo (NANP)' },
+                { code: '1829', country: 'República Dominicana', region: 'Área NANP (Overlay RD)', type: 'Móvil / Fijo (NANP)' },
+                { code: '1849', country: 'República Dominicana', region: 'Área NANP (Overlay RD)', type: 'Móvil / Fijo (NANP)' },
+                { code: '1787', country: 'Puerto Rico', region: 'Área NANP (Puerto Rico)', type: 'Móvil / Fijo (NANP)' },
+                { code: '1939', country: 'Puerto Rico', region: 'Área NANP (Overlay PR)', type: 'Móvil / Fijo (NANP)' },
+                { code: '34', country: 'España', region: 'España (Cobertura nacional)', type: 'Móvil / Fijo' },
+                { code: '52', country: 'México', region: 'México (Cobertura nacional)', type: 'Móvil / Fijo' },
+                { code: '57', country: 'Colombia', region: 'Colombia (Cobertura nacional)', type: 'Móvil / Fijo' },
+                { code: '58', country: 'Venezuela', region: 'Venezuela (Cobertura nacional)', type: 'Móvil / Fijo' },
+                { code: '54', country: 'Argentina', region: 'Argentina (Cobertura nacional)', type: 'Móvil / Fijo' },
+                { code: '56', country: 'Chile', region: 'Chile (Cobertura nacional)', type: 'Móvil / Fijo' },
+                { code: '51', country: 'Perú', region: 'Perú (Cobertura nacional)', type: 'Móvil / Fijo' },
+                { code: '1', country: 'EE. UU. / Canadá', region: 'Norteamérica (NANP)', type: 'Móvil / Fijo / VoIP' },
+                { code: '44', country: 'Reino Unido', region: 'Reino Unido', type: 'Móvil / Fijo' }
+            ];
+
+            let match = prefijos.find(p => digitsOnly.startsWith(p.code));
+            if (!match) {
+                match = {
+                    code: digitsOnly.slice(0, 2),
+                    country: 'Código internacional no catalogado',
+                    region: 'Estimación regional no disponible',
+                    type: 'Desconocido / Operadora local'
+                };
+            }
+
+            const e164 = `+${digitsOnly}`;
+            addPivotRow('E.164 FORMAT', e164, `${digitsOnly.length} dígitos`);
+            addPivotRow('COUNTRY', match.country, `Prefijo +${match.code}`);
+            addPivotRow('APPROX AREA', match.region, 'Estimación por prefijo');
+            addPivotRow('LINE / CARRIER', match.type, 'Sin acceso HLR/operadora');
+
+            addNote('<b>Nota OSINT:</b> Una dirección exacta o el nombre del titular no se obtienen desde fuentes públicas gratuitas sin bases de datos privadas o requerimiento legal. El prefijo solo indica país o región general.');
+
+            graphNodes.push({ type: 'COUNTRY', value: match.country });
+            graphNodes.push({ type: 'PREFIX', value: `+${match.code}` });
+            graphNodes.push({ type: 'AREA', value: match.region.slice(0, 22) });
+            graphNodes.push({ type: 'WHATSAPP', value: `wa.me/${digitsOnly}` });
+
+            addActionLinks([
+                { label: 'WhatsApp Directo', url: `https://wa.me/${digitsOnly}` },
+                { label: 'Telegram Link', url: `https://t.me/+${digitsOnly}` },
+                { label: 'Google Exacto', url: `https://www.google.com/search?q="${encodeURIComponent(e164)}"+OR+"${digitsOnly}"` },
+                { label: 'Pastes & Leaks Dork', url: `https://www.google.com/search?q=(site:pastebin.com+OR+site:rentry.co)+"${digitsOnly}"` },
+                { label: 'Truecaller Web', url: `https://www.truecaller.com/search/global/${digitsOnly}` }
+            ]);
         }
 
         async function analyzeIP(ip, graphNodes) {
@@ -925,21 +1018,6 @@
                 { label: 'Google Exact Match', url: `https://www.google.com/search?q="${encodeURIComponent(email)}"` },
                 { label: 'Pastebin Dork', url: `https://www.google.com/search?q=site:pastebin.com+"${encodeURIComponent(email)}"` },
                 { label: 'GitHub Code Search', url: `https://github.com/search?q="${encodeURIComponent(email)}"&type=code` }
-            ]);
-        }
-
-        function analyzePhone(phone, graphNodes) {
-            const clean = phone.replace(/[^\d+]/g, '');
-            const noPlus = clean.replace('+', '');
-            addPivotRow('NORMALIZED', clean, 'Formato E.164');
-            graphNodes.push({ type: 'WHATSAPP', value: `wa.me/${noPlus}` });
-            graphNodes.push({ type: 'DORKS', value: '4 motores listos' });
-
-            addActionLinks([
-                { label: 'WhatsApp Directo', url: `https://wa.me/${noPlus}` },
-                { label: 'Telegram Link', url: `https://t.me/+${noPlus}` },
-                { label: 'Google Dork', url: `https://www.google.com/search?q="${clean}"+OR+"${noPlus}"` },
-                { label: 'Truecaller Web', url: `https://www.truecaller.com/search/global/${noPlus}` }
             ]);
         }
 
