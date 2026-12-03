@@ -1,4 +1,3 @@
-Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya con el GIF de Mr. Robot integrado directamente en el logo superior izquierdo (con respaldo automático por si Tenor cambia la caché) y además añadido un módulo de análisis de metadatos EXIF de imágenes y decodificador Base64/JWT para hacerlo aún más completo:
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -368,7 +367,7 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             color: var(--text-primary);
         }
 
-        /* RIGHT PANEL: CASE BOARD / NODE GRAPH */
+        /* RIGHT PANEL: CASE BOARD / GRAPH */
         .case-board {
             position: relative;
             height: 380px;
@@ -471,7 +470,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
 
     <header>
         <div class="brand">
-            <!-- GIF DE MR. ROBOT INTEGRADO -->
             <img src="https://media1.tenor.com/m/f1pX5q7yQ1AAAAAd/mr-robot-print.gif" 
                  onerror="this.onerror=null; this.src='https://media.tenor.com/f1pX5q7yQ1AAAAAC/mr-robot-print.gif';" 
                  alt="CVKL Mr Robot" 
@@ -761,7 +759,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             scanTimer.textContent = `DONE · ${elapsed}s`;
         }
 
-        // 1. MÓDULO IP
         async function analyzeIP(ip, graphNodes) {
             try {
                 const geoRes = await fetch(`https://ipapi.co/${ip}/json/`);
@@ -800,7 +797,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             ]);
         }
 
-        // 2. MÓDULO DOMINIO
         async function analyzeDomain(domain, graphNodes) {
             const cleanDomain = domain.replace(/^https?:\/\//, '').split('/')[0];
             try {
@@ -844,7 +840,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             ]);
         }
 
-        // 3. MÓDULO USERNAME
         async function analyzeUsername(user, graphNodes) {
             try {
                 const ghRes = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}`);
@@ -900,7 +895,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             ]);
         }
 
-        // 4. MÓDULO EMAIL
         async function analyzeEmail(email, graphNodes) {
             const domain = email.split('@')[1];
             const hash = await sha256(email);
@@ -934,7 +928,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             ]);
         }
 
-        // 5. MÓDULO TELÉFONO
         function analyzePhone(phone, graphNodes) {
             const clean = phone.replace(/[^\d+]/g, '');
             const noPlus = clean.replace('+', '');
@@ -950,7 +943,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             ]);
         }
 
-        // 6. GENERADOR DE GOOGLE DORKS
         function generateDorks(query, graphNodes) {
             const q = encodeURIComponent(query);
             addPivotRow('DORK TARGET', query, '5 vectores generados');
@@ -967,7 +959,6 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
             ]);
         }
 
-        // 7. DECODIFICADOR BASE64 / JWT
         function decodePayload(str, graphNodes) {
             if (str.split('.').length === 3 && str.startsWith('eyJ')) {
                 try {
@@ -1002,4 +993,3 @@ Aquí tienes el código completo de tu index.html listo para copiar y pegar, ya 
     </script>
 </body>
 </html>
-
