@@ -3,1070 +3,272 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CVKL TOOL // OSINT Intelligence Panel</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>IntellyByte // OSINT AI</title>
     <style>
-        :root {
-            --bg-main: #09090b;
-            --bg-panel: #111114;
-            --bg-card: #16161a;
-            --border-color: #27272a;
-            --border-highlight: #3f3f46;
-            --text-primary: #f4f4f5;
-            --text-secondary: #a1a1aa;
-            --text-muted: #52525b;
-            --accent: #ffffff;
-            --status-green: #10b981;
-            --status-amber: #f59e0b;
-            --status-red: #ef4444;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #050505; color: #fff; height: 100vh; overflow: hidden; background-image: radial-gradient(circle at 50% 0%, #1a1a2e 0%, #050505 80%); }
+        
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; position: fixed; width: 100%; top: 0; z-index: 100; border-bottom: 1px solid rgba(255, 255, 255, 0.05); background: rgba(5, 5, 5, 0.7); backdrop-filter: blur(10px); }
+        .logo { font-weight: 800; letter-spacing: 2px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .nav-links a { color: #888; text-decoration: none; margin-left: 25px; font-size: 0.8rem; transition: 0.3s; font-weight: 600; letter-spacing: 1px; }
+        .nav-links a:hover { color: #fff; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; padding: 90px 40px 30px; height: 100vh; max-width: 1600px; margin: 0 auto; }
+        .glass { background: rgba(20, 20, 20, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6); border-radius: 20px; padding: 25px; display: flex; flex-direction: column; overflow: hidden; }
 
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(255,255,255,0.04) 0%, transparent 60%),
-                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-            background-size: 100% 100%, 40px 40px, 40px 40px;
-        }
+        h1 { font-size: 2rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -1px; }
+        p.subtitle { color: #888; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.4; }
+        .search-box { display: flex; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 5px; transition: 0.3s; }
+        .search-box:focus-within { border-color: #fff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); }
+        .search-box input { flex: 1; background: transparent; border: none; color: #fff; padding: 12px 15px; font-size: 0.95rem; outline: none; font-family: 'JetBrains Mono', monospace; }
+        .search-box button { background: #fff; color: #000; border: none; border-radius: 8px; padding: 0 25px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1.2rem; }
+        .search-box button:hover { background: #ccc; transform: scale(1.05); }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding: 24px 36px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
+        /* MODIFICADO: Grid de 5 botones */
+        .tools-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 15px; }
+        .tool-btn { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); color: #888; padding: 10px 5px; border-radius: 8px; cursor: pointer; font-size: 0.7rem; font-weight: 600; transition: 0.2s; text-align: center; font-family: 'JetBrains Mono', monospace; }
+        .tool-btn:hover, .tool-btn.active { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.2); }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+        #results { margin-top: 15px; flex: 1; background: rgba(0, 0, 0, 0.6); border-radius: 10px; padding: 15px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #4af626; display: none; border: 1px solid rgba(74, 246, 38, 0.2); white-space: pre-wrap; }
 
-        .brand-logo {
-            width: 48px;
-            height: 48px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 1px solid var(--border-highlight);
-            background-color: #18181b;
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.08);
-        }
+        #caseBoard { display: none; margin-top: 15px; flex: 1; background: radial-gradient(circle at center, #111 0%, #000 100%); border-radius: 10px; position: relative; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; min-height: 200px; }
+        .node { position: absolute; background: rgba(0,0,0,0.9); border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 20px; font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; transform: translate(-50%, -50%); z-index: 2; box-shadow: 0 0 15px rgba(0,0,0,0.8); }
+        .node.main { border-color: #fff; color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        .node.danger { border-color: #ff4a4a; color: #ff4a4a; }
 
-        .brand-text {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
-            letter-spacing: 3px;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
+        .chat-section { display: flex; flex-direction: column; height: 100%; }
+        .chat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .chat-header .dot { width: 8px; height: 8px; background: #4af626; border-radius: 50%; box-shadow: 0 0 10px #4af626; }
+        .chat-header strong { font-size: 0.9rem; letter-spacing: 1px; }
+        .chat-header span { color: #666; font-size: 0.75rem; margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+        .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; }
+        .message { padding: 10px 15px; border-radius: 12px; max-width: 85%; font-size: 0.85rem; line-height: 1.4; }
+        .message.user { background: #222; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .message.ai { background: rgba(255, 255, 255, 0.05); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid rgba(255,255,255,0.1); }
+        .chat-input { display: flex; margin-top: 10px; gap: 8px; }
+        .chat-input input { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px 15px; color: #fff; outline: none; transition: 0.3s; font-size: 0.9rem; }
+        .chat-input input:focus { border-color: #fff; }
+        .chat-input button { background: #fff; color: #000; border: none; border-radius: 8px; padding: 0 20px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .chat-input button:hover { background: #ccc; }
 
-        .brand-sub {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            color: var(--text-muted);
-            letter-spacing: 1px;
-        }
-
-        .top-right-menu {
-            text-align: right;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            line-height: 1.8;
-            letter-spacing: 1.5px;
-        }
-
-        .top-right-menu a {
-            display: block;
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.2s;
-            cursor: pointer;
-        }
-
-        .top-right-menu a:hover, .top-right-menu a.active {
-            color: var(--text-primary);
-        }
-
-        .hero {
-            text-align: center;
-            max-width: 820px;
-            margin: 34px auto 26px;
-            padding: 0 20px;
-        }
-
-        .live-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            letter-spacing: 2px;
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-        }
-
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            background-color: var(--text-primary);
-            border-radius: 50%;
-            box-shadow: 0 0 8px #fff;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        .hero h1 {
-            font-size: 46px;
-            font-weight: 600;
-            letter-spacing: -1.5px;
-            margin-bottom: 12px;
-            background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero p {
-            color: var(--text-secondary);
-            font-size: 14px;
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto 24px;
-        }
-
-        .search-wrapper {
-            position: relative;
-            max-width: 620px;
-            margin: 0 auto;
-        }
-
-        .search-box {
-            width: 100%;
-            background: rgba(24, 24, 27, 0.85);
-            border: 1px solid var(--border-highlight);
-            border-radius: 999px;
-            padding: 16px 54px 16px 46px;
-            color: var(--text-primary);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            outline: none;
-            transition: all 0.25s ease;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-        }
-
-        .search-box:focus {
-            border-color: #ffffff;
-            box-shadow: 0 0 25px rgba(255, 255, 255, 0.08);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 18px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .search-btn {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: #27272a;
-            border: 1px solid var(--border-highlight);
-            color: var(--text-primary);
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-family: 'JetBrains Mono', monospace;
-            transition: all 0.2s;
-        }
-
-        .search-btn:hover {
-            background: #ffffff;
-            color: #000000;
-        }
-
-        .search-meta {
-            margin-top: 10px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
-
-        .modules-bar {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 20px auto 6px;
-            max-width: 820px;
-        }
-
-        .module-pill {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            padding: 6px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .module-pill:hover, .module-pill.active {
-            border-color: var(--text-primary);
-            color: var(--text-primary);
-            background: #202024;
-        }
-
-        .workspace {
-            display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 1px;
-            background-color: var(--border-color);
-            border-top: 1px solid var(--border-color);
-            border-bottom: 1px solid var(--border-color);
-            margin-top: 26px;
-            flex: 1;
-            min-height: 480px;
-        }
-
-        .panel-left, .panel-right {
-            background-color: var(--bg-main);
-            padding: 28px 36px;
-            position: relative;
-        }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            margin-bottom: 24px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .feed-container {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .query-bubble {
-            font-size: 18px;
-            font-weight: 400;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .ai-note {
-            border-left: 2px solid var(--border-highlight);
-            padding-left: 14px;
-            color: var(--text-secondary);
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 8px;
-        }
-
-        .pivot-row {
-            display: grid;
-            grid-template-columns: 115px 1fr auto;
-            align-items: center;
-            padding: 11px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            gap: 12px;
-        }
-
-        .pivot-tag {
-            color: var(--text-muted);
-            font-size: 10px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .pivot-value {
-            color: var(--text-primary);
-            word-break: break-all;
-        }
-
-        .pivot-value a {
-            color: var(--text-primary);
-            text-decoration: underline;
-            text-decoration-color: var(--border-highlight);
-        }
-
-        .pivot-value a:hover {
-            text-decoration-color: #fff;
-        }
-
-        .pivot-meta {
-            color: var(--text-secondary);
-            font-size: 11px;
-            text-align: right;
-        }
-
-        .action-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .ext-btn {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            padding: 7px 12px;
-            border-radius: 4px;
-            text-decoration: none;
-            transition: all 0.2s;
-            cursor: pointer;
-        }
-
-        .ext-btn:hover {
-            border-color: var(--text-primary);
-            color: var(--text-primary);
-        }
-
-        .case-board {
-            position: relative;
-            height: 380px;
-            border: 1px dashed rgba(255, 255, 255, 0.08);
-            border-radius: 8px;
-            overflow: hidden;
-            background: radial-gradient(circle at center, rgba(255,255,255,0.02) 0%, transparent 70%);
-        }
-
-        #nodeCanvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-
-        .node-item {
-            position: absolute;
-            font-family: 'JetBrains Mono', monospace;
-            transform: translate(-50%, -50%);
-            transition: all 0.4s ease;
-        }
-
-        .node-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--bg-main);
-            border: 2px solid var(--text-secondary);
-            margin-bottom: 6px;
-        }
-
-        .node-item.primary .node-dot {
-            background: #ffffff;
-            border-color: #ffffff;
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
-        }
-
-        .node-label {
-            font-size: 9px;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
-
-        .node-data {
-            font-size: 12px;
-            color: var(--text-primary);
-            white-space: nowrap;
-        }
-
-        .sidekick-badge {
-            position: fixed;
-            bottom: 20px;
-            right: 24px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: rgba(17, 17, 20, 0.9);
-            border: 1px solid var(--border-highlight);
-            padding: 10px 16px;
-            border-radius: 12px;
-            backdrop-filter: blur(8px);
-            z-index: 100;
-        }
-
-        .sidekick-img {
-            width: 34px;
-            height: 34px;
-            border-radius: 6px;
-            object-fit: cover;
-            border: 1px solid var(--border-color);
-        }
-
-        .sidekick-text {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
-        .sidekick-status {
-            color: var(--status-green);
-            font-size: 10px;
-        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
 
         @media (max-width: 900px) {
-            .workspace {
-                grid-template-columns: 1fr;
-            }
-            .hero h1 {
-                font-size: 32px;
-            }
+            .container { grid-template-columns: 1fr; height: auto; overflow-y: auto; padding: 80px 15px 20px; }
+            body { overflow-y: auto; }
+            .chat-section { height: 400px; }
+            .tools-grid { grid-template-columns: repeat(3, 1fr); }
         }
     </style>
 </head>
 <body>
+    <nav>
+        <div class="logo">🐱 INTELLYBYTE</div>
+        <div class="nav-links">
+            <a href="#">PANEL</a>
+            <a href="#">OSINT</a>
+            <a href="#">CHANGELOGS</a>
+            <a href="#">HELP</a>
+        </div>
+    </nav>
 
-    <header>
-        <div class="brand">
-            <img src="https://res.cloudinary.com/xygkotjj/image/upload/f_auto,q_auto/Mrlsrpmeme.png" 
-                 onerror="this.onerror=null; this.src='https://api.dicebear.com/9.x/bottts-neutral/svg?seed=CvklOsint&backgroundColor=18181b';" 
-                 alt="W Hack Logo" 
-                 class="brand-logo" 
-                 id="brandLogo">
-            <div>
-                <div class="brand-text">CVKLTOOL</div>
-                <div class="brand-sub">OSINT ENGINE // v3.3</div>
+    <div class="container">
+        <div class="glass search-section">
+            <h1>Meet your online self</h1>
+            <p class="subtitle">Type an IP, username or domain. Select a tool.</p>
+            
+            <div class="search-box">
+                <input type="text" id="targetInput" placeholder="IP, Username o Dominio" onkeypress="if(event.key==='Enter') runTool()">
+                <button onclick="runTool()">→</button>
+            </div>
+
+            <!-- NUEVOS BOTONES AÑADIDOS AQUÍ -->
+            <div class="tools-grid">
+                <div class="tool-btn active" onclick="selectTool('shodan', this)">SHODAN</div>
+                <div class="tool-btn" onclick="selectTool('sherlock', this)">SHERLOCK</div>
+                <div class="tool-btn" onclick="selectTool('nmap', this)">NMAP</div>
+                <div class="tool-btn" onclick="selectTool('subdomains', this)">SUBDOM</div>
+                <div class="tool-btn" onclick="selectTool('email-check', this)">EMAIL</div>
+            </div>
+
+            <div id="results"><pre id="resultText" style="white-space: pre-wrap; font-family: inherit;">[*] Selecciona una herramienta y ejecuta.</pre></div>
+
+            <div id="caseBoard">
+                <div class="node main" id="mainNode" style="left: 50%; top: 50%;">TARGET</div>
+                <svg id="svgLines" style="position: absolute; width: 100%; height: 100%; top:0; left:0; z-index:1; pointer-events:none;">
+                    <line id="lineIp" x1="50%" y1="50%" x2="20%" y2="20%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
+                    <line id="linePorts" x1="50%" y1="50%" x2="20%" y2="80%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
+                    <line id="lineVulns" x1="50%" y1="50%" x2="80%" y2="20%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
+                </svg>
+                <div class="node" id="nodeIp" style="left: 20%; top: 20%; display:none;">IP</div>
+                <div class="node" id="nodePorts" style="left: 20%; top: 80%; display:none;">PORTS</div>
+                <div class="node danger" id="nodeVulns" style="left: 80%; top: 20%; display:none;">VULNS</div>
             </div>
         </div>
 
-        <nav class="top-right-menu">
-            <a class="active" onclick="setMode('auto')">PANEL</a>
-            <a onclick="setMode('discord')">DISCORD LOOKUP</a>
-            <a onclick="setMode('phone')">PHONE OSINT</a>
-            <a onclick="setMode('username')">USERNAME HUNT</a>
-            <a onclick="setMode('domain')">DOMAIN / DNS</a>
-            <a onclick="setMode('ip')">IP / SHODAN</a>
-            <a onclick="setMode('email')">EMAIL / HASH</a>
-            <a onclick="setMode('dorks')">GOOGLE DORKS</a>
-            <a onclick="setMode('decode')">DECODE / JWT</a>
-        </nav>
-    </header>
-
-    <section class="hero">
-        <div class="live-badge">
-            <span class="live-dot"></span>
-            <span>LIVE &nbsp;·&nbsp; MULTI-SOURCE OSINT RECON</span>
-        </div>
-        <h1>Meet your online trace</h1>
-        <p>
-            Introduce un objetivo (Discord ID/usuario, teléfono con código de país, correo, dominio, IP o token) y presiona Enter.
-        </p>
-
-        <div class="search-wrapper">
-            <span class="search-icon">⌕</span>
-            <input type="text" id="targetInput" class="search-box" placeholder="Discord ID, +1809..., email, username, IP or domain..." autocomplete="off">
-            <button class="search-btn" onclick="runOsint()">→</button>
-        </div>
-        <div class="search-meta" id="detectedTypeLabel">AUTO-DETECTS TYPE &nbsp;·&nbsp; CLIENT-SIDE RECON</div>
-
-        <div class="modules-bar">
-            <button class="module-pill active" data-mode="auto" onclick="setMode('auto')">Auto-Detect</button>
-            <button class="module-pill" data-mode="discord" onclick="setMode('discord')">Discord Lookup</button>
-            <button class="module-pill" data-mode="phone" onclick="setMode('phone')">Phone OSINT</button>
-            <button class="module-pill" data-mode="username" onclick="setMode('username')">Username</button>
-            <button class="module-pill" data-mode="email" onclick="setMode('email')">Email</button>
-            <button class="module-pill" data-mode="domain" onclick="setMode('domain')">Domain / SSL</button>
-            <button class="module-pill" data-mode="ip" onclick="setMode('ip')">IP / Geo / Ports</button>
-            <button class="module-pill" data-mode="dorks" onclick="setMode('dorks')">Google Dorks</button>
-            <button class="module-pill" data-mode="decode" onclick="setMode('decode')">Base64 / JWT</button>
-        </div>
-    </section>
-
-    <main class="workspace">
-        <div class="panel-left">
-            <div class="panel-header">
-                <span>CVKL INTELLIGENCE STREAM</span>
-                <span id="scanTimer">READY · 0.00s</span>
+        <div class="glass chat-section">
+            <div class="chat-header">
+                <div class="dot"></div>
+                <strong>IntellyByte AI</strong>
+                <span>OSINT Bot</span>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">Pssst. I'm Byte. Ejecuta una herramienta y analizaré los resultados.</div>
             </div>
 
-            <div class="feed-container" id="feedContainer">
-                <div class="query-bubble">print("Hello World") — Sistema listo.</div>
-                <div class="ai-note">
-                    Ejemplos rápidos de uso:<br>
-                    • <b>Discord ID:</b> <code>175928176673935360</code> (Decodifica fecha exacta de creación del Snowflake + pivots)<br>
-                    • <b>Teléfono:</b> <code>+18095550199</code> (País, zona/área aproximada, tipo de línea + pivots)<br>
-                    • <b>IP / Dominio / Username / Email:</b> Análisis automático en fuentes abiertas.
-                </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Pregúntale a la IA..." onkeypress="if(event.key==='Enter') sendChat()">
+                <button onclick="sendChat()">↑</button>
             </div>
-        </div>
-
-        <div class="panel-right">
-            <div class="panel-header">
-                <span>CASE BOARD</span>
-                <span id="graphStats">0 ENTITIES · 0 LINKS</span>
-            </div>
-
-            <div class="case-board" id="caseBoard">
-                <canvas id="nodeCanvas"></canvas>
-                <div id="nodesLayer"></div>
-            </div>
-        </div>
-    </main>
-
-    <div class="sidekick-badge">
-        <img src="https://res.cloudinary.com/xygkotjj/image/upload/f_auto,q_auto/Mrlsrpmeme.png" 
-             onerror="this.style.display='none'" 
-             alt="W Hack" 
-             class="sidekick-img">
-        <div>
-            <div class="sidekick-status">● CVKL · ONLINE</div>
-            <div class="sidekick-text">OSINT sidekick ready.</div>
         </div>
     </div>
 
     <script>
-        let currentMode = 'auto';
-        const inputEl = document.getElementById('targetInput');
-        const feedEl = document.getElementById('feedContainer');
-        const detectedLabel = document.getElementById('detectedTypeLabel');
-        const scanTimer = document.getElementById('scanTimer');
-        const graphStats = document.getElementById('graphStats');
-        const nodesLayer = document.getElementById('nodesLayer');
-        const canvas = document.getElementById('nodeCanvas');
+        const API_BASE = "https://intelbyte-copy.onrender.com"; 
+        let currentTool = 'shodan';
+        let lastContext = {};
 
-        inputEl.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') runOsint();
-        });
-
-        inputEl.addEventListener('input', () => {
-            if (currentMode !== 'auto') return;
-            const val = inputEl.value.trim();
-            if (!val) {
-                detectedLabel.textContent = "AUTO-DETECTS TYPE · CLIENT-SIDE RECON";
-                return;
-            }
-            const type = detectEntityType(val);
-            detectedLabel.textContent = `DETECTED ENTITY: ${type.toUpperCase()} · READY TO SCAN`;
-        });
-
-        function setMode(mode) {
-            currentMode = mode;
-            document.querySelectorAll('.module-pill').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.mode === mode);
-            });
-            const placeholders = {
-                auto: "Discord ID, +1809..., email, username, IP or domain...",
-                discord: "Ingresa un Discord Snowflake ID (17-20 dígitos) o handle...",
-                phone: "Ingresa número con código de país (ej. +18095551234)...",
-                username: "Ingresa un nombre de usuario (ej. torvalds)...",
-                domain: "Ingresa un dominio sin https (ej. github.com)...",
-                ip: "Ingresa una dirección IPv4 (ej. 8.8.8.8)...",
-                email: "Ingresa un correo electrónico...",
-                dorks: "Ingresa un nombre, correo o palabra clave para Dorks...",
-                decode: "Pega un string Base64 o token JWT (eyJ...)..."
-            };
-            inputEl.placeholder = placeholders[mode] || placeholders.auto;
-            inputEl.focus();
+        function selectTool(tool, btnElement) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('caseBoard').style.display = 'none';
+            document.getElementById('resultText').textContent = "";
         }
 
-        function detectEntityType(query) {
-            const discordSnowflakeRegex = /^\d{17,20}$/;
-            const ipRegex = /^(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)*[a-zA-Z0-9][a-zA-Z0-9-_]+\.[a-zA-Z]{2,11}?$/;
-            const phoneRegex = /^\+[0-9\s\-()]{7,18}$/;
-            const jwtRegex = /^eyJ[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*$/;
+        async function runTool() {
+            const target = document.getElementById('targetInput').value.trim();
+            if (!target) return;
 
-            if (jwtRegex.test(query)) return 'decode';
-            if (discordSnowflakeRegex.test(query)) return 'discord';
-            if (ipRegex.test(query)) return 'ip';
-            if (emailRegex.test(query)) return 'email';
-            if (domainRegex.test(query)) return 'domain';
-            if (phoneRegex.test(query)) return 'phone';
-            return 'username';
-        }
-
-        function addPivotRow(tag, valueHtml, meta = '') {
-            const row = document.createElement('div');
-            row.className = 'pivot-row';
-            row.innerHTML = `
-                <div class="pivot-tag">${tag}</div>
-                <div class="pivot-value">${valueHtml}</div>
-                <div class="pivot-meta">${meta}</div>
-            `;
-            feedEl.appendChild(row);
-        }
-
-        function addNote(text) {
-            const note = document.createElement('div');
-            note.className = 'ai-note';
-            note.innerHTML = text;
-            feedEl.appendChild(note);
-        }
-
-        function addActionLinks(links) {
-            const wrap = document.createElement('div');
-            wrap.className = 'action-links';
-            links.forEach(l => {
-                const a = document.createElement('a');
-                a.className = 'ext-btn';
-                a.href = l.url;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                a.textContent = `↗ ${l.label}`;
-                wrap.appendChild(a);
-            });
-            feedEl.appendChild(wrap);
-        }
-
-        function renderCaseBoard(primaryNode, secondaryNodes) {
-            nodesLayer.innerHTML = '';
-            const width = canvas.parentElement.clientWidth;
-            const height = canvas.parentElement.clientHeight;
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, width, height);
-
-            const centerX = width * 0.25;
-            const centerY = height * 0.55;
-
-            const positions = [
-                { x: width * 0.55, y: height * 0.22 },
-                { x: width * 0.82, y: height * 0.25 },
-                { x: width * 0.80, y: height * 0.75 },
-                { x: width * 0.52, y: height * 0.78 },
-                { x: width * 0.30, y: height * 0.22 }
-            ];
-
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-            ctx.lineWidth = 1;
-
-            secondaryNodes.slice(0, 5).forEach((node, idx) => {
-                const pos = positions[idx];
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.lineTo(pos.x, pos.y);
-                ctx.stroke();
-
-                const el = document.createElement('div');
-                el.className = 'node-item';
-                el.style.left = `${pos.x}px`;
-                el.style.top = `${pos.y}px`;
-                el.innerHTML = `
-                    <div class="node-dot"></div>
-                    <div class="node-label">${node.type}</div>
-                    <div class="node-data">${node.value}</div>
-                `;
-                nodesLayer.appendChild(el);
-            });
-
-            const mainEl = document.createElement('div');
-            mainEl.className = 'node-item primary';
-            mainEl.style.left = `${centerX}px`;
-            mainEl.style.top = `${centerY}px`;
-            mainEl.innerHTML = `
-                <div class="node-dot"></div>
-                <div class="node-label">${primaryNode.type}</div>
-                <div class="node-data">${primaryNode.value.slice(0, 22)}</div>
-            `;
-            nodesLayer.appendChild(mainEl);
-
-            const count = Math.min(secondaryNodes.length, 5);
-            graphStats.textContent = `${count + 1} ENTITIES · ${count} LINKS`;
-        }
-
-        async function sha256(message) {
-            const msgBuffer = new TextEncoder().encode(message.trim().toLowerCase());
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        async function runOsint() {
-            const rawQuery = inputEl.value.trim();
-            if (!rawQuery) return;
-
-            const startTime = performance.now();
-            const type = currentMode === 'auto' ? detectEntityType(rawQuery) : currentMode;
+            const resultsDiv = document.getElementById('results');
+            const resultText = document.getElementById('resultText');
+            const caseBoard = document.getElementById('caseBoard');
             
-            feedEl.innerHTML = `<div class="query-bubble">Investigating [${type.toUpperCase()}]: ${escapeHtml(rawQuery)}</div>`;
-            addNote(`Iniciando recolección pasiva en fuentes abiertas para <b>${escapeHtml(rawQuery)}</b>...`);
-
-            let graphNodes = [];
+            resultsDiv.style.display = 'block';
+            caseBoard.style.display = 'none';
+            resultText.textContent = `[*] Ejecutando ${currentTool.toUpperCase()} en ${target}...\n[*] Esperando respuesta...`;
 
             try {
-                if (type === 'discord') {
-                    analyzeDiscord(rawQuery, graphNodes);
-                } else if (type === 'phone') {
-                    analyzePhone(rawQuery, graphNodes);
-                } else if (type === 'ip') {
-                    await analyzeIP(rawQuery, graphNodes);
-                } else if (type === 'domain') {
-                    await analyzeDomain(rawQuery, graphNodes);
-                } else if (type === 'username') {
-                    await analyzeUsername(rawQuery, graphNodes);
-                } else if (type === 'email') {
-                    await analyzeEmail(rawQuery, graphNodes);
-                } else if (type === 'dorks') {
-                    generateDorks(rawQuery, graphNodes);
-                } else if (type === 'decode') {
-                    decodePayload(rawQuery, graphNodes);
+                const res = await fetch(`${API_BASE}/api/${currentTool}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target: target })
+                });
+                
+                if (!res.ok) {
+                    const errData = await res.json();
+                    throw new Error(errData.detail || `HTTP ${res.status}`);
                 }
+
+                const data = await res.json();
+                
+                if (currentTool === 'nmap') {
+                    resultText.textContent = data.output;
+                } else {
+                    resultText.textContent = JSON.stringify(data, null, 2);
+                }
+                
+                if (currentTool === 'shodan' && data.ip) {
+                    drawCaseBoard(data, target);
+                }
+
+                lastContext = { tool: currentTool, target: target, data: data };
+                addAIMessage("He recibido los datos. Analizando...");
+                setTimeout(() => simulateAIResponse(), 800);
+
             } catch (err) {
-                addPivotRow('ERROR', 'Algunas APIs bloquearon la petición o no devolvieron datos.', 'CORS / RATE LIMIT');
-            }
-
-            renderCaseBoard({ type: type.toUpperCase(), value: rawQuery }, graphNodes);
-            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
-            scanTimer.textContent = `DONE · ${elapsed}s`;
-        }
-
-        // MÓDULO DISCORD LOOKUP (Snowflake decoder + pivots)
-        function analyzeDiscord(target, graphNodes) {
-            const isSnowflake = /^\d{17,20}$/.test(target);
-            if (isSnowflake) {
-                try {
-                    const idBig = BigInt(target);
-                    const discordEpoch = 1420070400000n;
-                    const timestampMs = Number((idBig >> 22n) + discordEpoch);
-                    const createdDate = new Date(timestampMs);
-                    const workerId = Number((idBig & 0x3E0000n) >> 17n);
-                    const processId = Number((idBig & 0x1F000n) >> 12n);
-                    const increment = Number(idBig & 0xFFFn);
-
-                    const formattedDate = createdDate.toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'medium' });
-                    addPivotRow('CREATED AT', formattedDate, 'Snowflake Epoch');
-                    addPivotRow('BINARY BITS', `W:${workerId} · P:${processId} · #${increment}`, 'Internal Shard');
-                    graphNodes.push({ type: 'CREATED', value: createdDate.toISOString().slice(0, 10) });
-                    graphNodes.push({ type: 'SHARD', value: `W${workerId}-P${processId}` });
-                } catch (e) {
-                    addPivotRow('SNOWFLAKE', 'Error al decodificar bits', 'Invalid BigInt');
-                }
-            } else {
-                addPivotRow('HANDLE', target.replace(/^@/, ''), 'Username / Tag');
-                graphNodes.push({ type: 'HANDLE', value: target });
-            }
-
-            addNote('Discord no expone datos privados de usuarios/servidores sin token de sesión en el navegador. Usa los pivots de abajo para buscar menciones públicas, pastes, repositorios y bots OSINT.');
-            graphNodes.push({ type: 'PIVOTS', value: 'Google / GitHub / Pastes' });
-
-            const q = encodeURIComponent(target);
-            addActionLinks([
-                { label: 'Google Exact ID', url: `https://www.google.com/search?q="${q}"` },
-                { label: 'Discord Mentions Dork', url: `https://www.google.com/search?q=(site:discord.com+OR+site:discord.gg+OR+site:disboard.org)+"${q}"` },
-                { label: 'GitHub Code Search', url: `https://github.com/search?q="${q}"&type=code` },
-                { label: 'Pastes & Leaks Dork', url: `https://www.google.com/search?q=(site:pastebin.com+OR+site:rentry.co+OR+site:ghostbin.com)+"${q}"` },
-                { label: 'Discord.id Decoder', url: `https://discord.id/` }
-            ]);
-        }
-
-        // MÓDULO PHONE OSINT (Prefijos, área aproximada, formato y pivots)
-        function analyzePhone(phone, graphNodes) {
-            const digitsOnly = phone.replace(/\D/g, '');
-            if (digitsOnly.length < 7) {
-                addPivotRow('PHONE ERROR', 'Número demasiado corto o inválido', 'Check E.164');
-                return;
-            }
-
-            const prefijos = [
-                { code: '1809', country: 'República Dominicana', region: 'Área NANP (Santo Domingo / Nacional)', type: 'Móvil / Fijo (NANP)' },
-                { code: '1829', country: 'República Dominicana', region: 'Área NANP (Overlay RD)', type: 'Móvil / Fijo (NANP)' },
-                { code: '1849', country: 'República Dominicana', region: 'Área NANP (Overlay RD)', type: 'Móvil / Fijo (NANP)' },
-                { code: '1787', country: 'Puerto Rico', region: 'Área NANP (Puerto Rico)', type: 'Móvil / Fijo (NANP)' },
-                { code: '1939', country: 'Puerto Rico', region: 'Área NANP (Overlay PR)', type: 'Móvil / Fijo (NANP)' },
-                { code: '34', country: 'España', region: 'España (Cobertura nacional)', type: 'Móvil / Fijo' },
-                { code: '52', country: 'México', region: 'México (Cobertura nacional)', type: 'Móvil / Fijo' },
-                { code: '57', country: 'Colombia', region: 'Colombia (Cobertura nacional)', type: 'Móvil / Fijo' },
-                { code: '58', country: 'Venezuela', region: 'Venezuela (Cobertura nacional)', type: 'Móvil / Fijo' },
-                { code: '54', country: 'Argentina', region: 'Argentina (Cobertura nacional)', type: 'Móvil / Fijo' },
-                { code: '56', country: 'Chile', region: 'Chile (Cobertura nacional)', type: 'Móvil / Fijo' },
-                { code: '51', country: 'Perú', region: 'Perú (Cobertura nacional)', type: 'Móvil / Fijo' },
-                { code: '1', country: 'EE. UU. / Canadá', region: 'Norteamérica (NANP)', type: 'Móvil / Fijo / VoIP' },
-                { code: '44', country: 'Reino Unido', region: 'Reino Unido', type: 'Móvil / Fijo' }
-            ];
-
-            let match = prefijos.find(p => digitsOnly.startsWith(p.code));
-            if (!match) {
-                match = {
-                    code: digitsOnly.slice(0, 2),
-                    country: 'Código internacional no catalogado',
-                    region: 'Estimación regional no disponible',
-                    type: 'Desconocido / Operadora local'
-                };
-            }
-
-            const e164 = `+${digitsOnly}`;
-            addPivotRow('E.164 FORMAT', e164, `${digitsOnly.length} dígitos`);
-            addPivotRow('COUNTRY', match.country, `Prefijo +${match.code}`);
-            addPivotRow('APPROX AREA', match.region, 'Estimación por prefijo');
-            addPivotRow('LINE / CARRIER', match.type, 'Sin acceso HLR/operadora');
-
-            addNote('<b>Nota OSINT:</b> Una dirección exacta o el nombre del titular no se obtienen desde fuentes públicas gratuitas sin bases de datos privadas o requerimiento legal. El prefijo solo indica país o región general.');
-
-            graphNodes.push({ type: 'COUNTRY', value: match.country });
-            graphNodes.push({ type: 'PREFIX', value: `+${match.code}` });
-            graphNodes.push({ type: 'AREA', value: match.region.slice(0, 22) });
-            graphNodes.push({ type: 'WHATSAPP', value: `wa.me/${digitsOnly}` });
-
-            addActionLinks([
-                { label: 'WhatsApp Directo', url: `https://wa.me/${digitsOnly}` },
-                { label: 'Telegram Link', url: `https://t.me/+${digitsOnly}` },
-                { label: 'Google Exacto', url: `https://www.google.com/search?q="${encodeURIComponent(e164)}"+OR+"${digitsOnly}"` },
-                { label: 'Pastes & Leaks Dork', url: `https://www.google.com/search?q=(site:pastebin.com+OR+site:rentry.co)+"${digitsOnly}"` },
-                { label: 'Truecaller Web', url: `https://www.truecaller.com/search/global/${digitsOnly}` }
-            ]);
-        }
-
-        async function analyzeIP(ip, graphNodes) {
-            try {
-                const geoRes = await fetch(`https://ipapi.co/${ip}/json/`);
-                const geo = await geoRes.json();
-                if (!geo.error) {
-                    const loc = `${geo.city || 'Unknown'}, ${geo.country_name || 'Unknown'}`;
-                    addPivotRow('LOCATION', loc, `${geo.latitude}, ${geo.longitude}`);
-                    addPivotRow('ASN / ISP', `${geo.org || 'N/A'}`, geo.asn || '');
-                    graphNodes.push({ type: 'LOCATION', value: loc });
-                    graphNodes.push({ type: 'ISP', value: (geo.org || 'ISP').slice(0, 22) });
-                }
-            } catch (e) {}
-
-            try {
-                const shodanRes = await fetch(`https://internetdb.shodan.io/${ip}`);
-                if (shodanRes.ok) {
-                    const shodan = await shodanRes.json();
-                    const ports = shodan.ports?.length ? shodan.ports.join(', ') : 'Ninguno detectado';
-                    const vulns = shodan.vulns?.length ? shodan.vulns.slice(0, 5).join(', ') : '0 CVEs públicos';
-                    const hostnames = shodan.hostnames?.length ? shodan.hostnames.join(', ') : 'Sin PTR';
-
-                    addPivotRow('OPEN PORTS', ports, `${shodan.ports?.length || 0} puertos`);
-                    addPivotRow('HOSTNAMES', hostnames, 'Reverse DNS');
-                    addPivotRow('VULNS (CVE)', vulns, `${shodan.vulns?.length || 0} vulns`);
-
-                    if (shodan.ports?.length) graphNodes.push({ type: 'PORTS', value: shodan.ports.slice(0, 4).join(', ') });
-                    if (shodan.hostnames?.length) graphNodes.push({ type: 'HOST', value: shodan.hostnames[0] });
-                }
-            } catch (e) {}
-
-            addActionLinks([
-                { label: 'Shodan Full', url: `https://www.shodan.io/host/${ip}` },
-                { label: 'VirusTotal', url: `https://www.virustotal.com/gui/ip-address/${ip}` },
-                { label: 'AbuseIPDB', url: `https://www.abuseipdb.com/check/${ip}` },
-                { label: 'Censys', url: `https://search.censys.io/hosts/${ip}` }
-            ]);
-        }
-
-        async function analyzeDomain(domain, graphNodes) {
-            const cleanDomain = domain.replace(/^https?:\/\//, '').split('/')[0];
-            try {
-                const dnsRes = await fetch(`https://dns.google/resolve?name=${cleanDomain}&type=A`);
-                const dns = await dnsRes.json();
-                if (dns.Answer) {
-                    const ips = dns.Answer.map(a => a.data).join(', ');
-                    addPivotRow('DNS A RECORD', ips, 'Resolución IPv4');
-                    graphNodes.push({ type: 'IPv4', value: dns.Answer[0].data });
-                }
-
-                const mxRes = await fetch(`https://dns.google/resolve?name=${cleanDomain}&type=MX`);
-                const mx = await mxRes.json();
-                if (mx.Answer) {
-                    const mailServers = mx.Answer.map(a => a.data).join(' | ');
-                    addPivotRow('MAIL (MX)', mailServers, 'Servidores correo');
-                    graphNodes.push({ type: 'MX SERVER', value: mx.Answer[0].data.split(' ').pop() });
-                }
-            } catch (e) {}
-
-            try {
-                const crtRes = await fetch(`https://crt.sh/?q=%25.${cleanDomain}&output=json`);
-                if (crtRes.ok) {
-                    const certs = await crtRes.json();
-                    const subs = [...new Set(certs.map(c => c.name_value.split('\n')).flat())]
-                        .filter(s => !s.startsWith('*'))
-                        .slice(0, 8);
-                    if (subs.length) {
-                        addPivotRow('SUBDOMAINS', subs.join(', '), `${subs.length}+ hallados`);
-                        graphNodes.push({ type: 'SUBDOMAIN', value: subs[0] });
-                    }
-                }
-            } catch (e) {}
-
-            addActionLinks([
-                { label: 'crt.sh SSL Logs', url: `https://crt.sh/?q=${cleanDomain}` },
-                { label: 'Wayback Machine', url: `https://web.archive.org/web/*/${cleanDomain}` },
-                { label: 'URLScan.io', url: `https://urlscan.io/search/#${cleanDomain}` },
-                { label: 'SecurityTrails', url: `https://securitytrails.com/domain/${cleanDomain}/dns` },
-                { label: 'Google Dork Docs', url: `https://www.google.com/search?q=site:${cleanDomain}+ext:pdf+OR+ext:xlsx+OR+ext:env` }
-            ]);
-        }
-
-        async function analyzeUsername(user, graphNodes) {
-            try {
-                const ghRes = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}`);
-                if (ghRes.ok) {
-                    const gh = await ghRes.json();
-                    addPivotRow('GITHUB FOUND', `<a href="${gh.html_url}" target="_blank">${gh.login}</a>`, `${gh.public_repos} repos`);
-                    if (gh.name) {
-                        addPivotRow('REAL NAME', gh.name, 'GitHub Profile');
-                        graphNodes.push({ type: 'NAME', value: gh.name });
-                    }
-                    if (gh.location) {
-                        addPivotRow('LOCATION', gh.location, 'Bio');
-                        graphNodes.push({ type: 'LOCATION', value: gh.location });
-                    }
-                    if (gh.bio) addPivotRow('BIO', gh.bio, 'Metadata');
-                    graphNodes.push({ type: 'GITHUB', value: `ID: ${gh.id}` });
-                } else {
-                    addPivotRow('GITHUB', 'No encontrado en GitHub público', '404');
-                }
-            } catch (e) {}
-
-            try {
-                const evRes = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/events/public`);
-                if (evRes.ok) {
-                    const events = await evRes.json();
-                    const emails = new Set();
-                    events.forEach(ev => {
-                        ev.payload?.commits?.forEach(c => {
-                            if (c.author?.email && !c.author.email.includes('noreply.github.com')) {
-                                emails.add(c.author.email);
-                            }
-                        });
-                    });
-                    if (emails.size > 0) {
-                        const foundEmail = [...emails][0];
-                        addPivotRow('COMMIT EMAIL', foundEmail, 'Filtrado en Git log');
-                        graphNodes.push({ type: 'EMAIL LEAK', value: foundEmail });
-                    }
-                }
-            } catch (e) {}
-
-            graphNodes.push({ type: 'PLATFORMS', value: '12+ Pivots listos' });
-
-            addActionLinks([
-                { label: 'Instagram', url: `https://www.instagram.com/${user}/` },
-                { label: 'TikTok', url: `https://www.tiktok.com/@${user}` },
-                { label: 'X / Twitter', url: `https://x.com/${user}` },
-                { label: 'Reddit', url: `https://www.reddit.com/user/${user}` },
-                { label: 'Steam', url: `https://steamcommunity.com/id/${user}` },
-                { label: 'Roblox', url: `https://www.roblox.com/search/users?keyword=${user}` },
-                { label: 'Telegram', url: `https://t.me/${user}` },
-                { label: 'WhatsMyName Web', url: `https://whatsmyname.app/` }
-            ]);
-        }
-
-        async function analyzeEmail(email, graphNodes) {
-            const domain = email.split('@')[1];
-            const hash = await sha256(email);
-            
-            addPivotRow('DOMAIN', domain, 'Proveedor');
-            addPivotRow('SHA-256 HASH', `${hash.slice(0, 24)}...`, 'Gravatar ID');
-
-            graphNodes.push({ type: 'PROVIDER', value: domain });
-            graphNodes.push({ type: 'HASH', value: `${hash.slice(0, 12)}...` });
-
-            try {
-                const gravRes = await fetch(`https://en.gravatar.com/${hash}.json`);
-                if (gravRes.ok) {
-                    const grav = await gravRes.json();
-                    const entry = grav.entry[0];
-                    addPivotRow('GRAVATAR', entry.displayName || 'Perfil activo', 'Avatar vinculado');
-                    graphNodes.push({ type: 'GRAVATAR', value: entry.displayName || 'Activo' });
-                } else {
-                    addPivotRow('GRAVATAR', 'Sin perfil público asociado', '404');
-                }
-            } catch (e) {
-                addPivotRow('GRAVATAR', 'Verificación directa disponible abajo', 'Link');
-            }
-
-            addActionLinks([
-                { label: 'Have I Been Pwned', url: `https://haveibeenpwned.com/account/${encodeURIComponent(email)}` },
-                { label: 'Epieos Lookup', url: `https://epieos.com/?q=${encodeURIComponent(email)}&t=email` },
-                { label: 'Google Exact Match', url: `https://www.google.com/search?q="${encodeURIComponent(email)}"` },
-                { label: 'Pastebin Dork', url: `https://www.google.com/search?q=site:pastebin.com+"${encodeURIComponent(email)}"` },
-                { label: 'GitHub Code Search', url: `https://github.com/search?q="${encodeURIComponent(email)}"&type=code` }
-            ]);
-        }
-
-        function generateDorks(query, graphNodes) {
-            const q = encodeURIComponent(query);
-            addPivotRow('DORK TARGET', query, '5 vectores generados');
-            graphNodes.push({ type: 'PASTE SITES', value: 'Pastebin / Ghostbin' });
-            graphNodes.push({ type: 'DOCUMENTS', value: 'PDF / XLSX / DOCX' });
-            graphNodes.push({ type: 'SOCIAL', value: 'LinkedIn / IG / X' });
-
-            addActionLinks([
-                { label: 'Documentos (PDF/DOC)', url: `https://www.google.com/search?q="${q}"+(ext:pdf+OR+ext:doc+OR+ext:docx+OR+ext:xlsx)` },
-                { label: 'Pastes y Leaks', url: `https://www.google.com/search?q=(site:pastebin.com+OR+site:rentry.co+OR+site:ghostbin.com)+"${q}"` },
-                { label: 'Redes Sociales', url: `https://www.google.com/search?q=(site:instagram.com+OR+site:tiktok.com+OR+site:linkedin.com+OR+site:x.com)+"${q}"` },
-                { label: 'Index of / Directorios', url: `https://www.google.com/search?q=intitle:"index.of"+"${q}"` },
-                { label: 'Archivos de Config/Logs', url: `https://www.google.com/search?q="${q}"+(ext:log+OR+ext:txt+OR+ext:sql+OR+ext:env)` }
-            ]);
-        }
-
-        function decodePayload(str, graphNodes) {
-            if (str.split('.').length === 3 && str.startsWith('eyJ')) {
-                try {
-                    const parts = str.split('.');
-                    const header = JSON.parse(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/')));
-                    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-                    addPivotRow('JWT HEADER', escapeHtml(JSON.stringify(header)), header.alg || 'ALG');
-                    addPivotRow('JWT PAYLOAD', escapeHtml(JSON.stringify(payload)), 'Claims extraídos');
-                    graphNodes.push({ type: 'JWT ALG', value: header.alg || 'HS256' });
-                    if (payload.sub) graphNodes.push({ type: 'SUBJECT', value: String(payload.sub) });
-                    if (payload.iss) graphNodes.push({ type: 'ISSUER', value: String(payload.iss) });
-                    return;
-                } catch (e) {}
-            }
-
-            try {
-                const decoded = atob(str);
-                addPivotRow('BASE64 DECODED', escapeHtml(decoded), 'UTF-8');
-                graphNodes.push({ type: 'ENCODING', value: 'Base64' });
-            } catch (e) {
-                const encoded = btoa(str);
-                addPivotRow('BASE64 ENCODED', escapeHtml(encoded), 'Salida codificada');
-                graphNodes.push({ type: 'ENCODING', value: 'Text -> Base64' });
+                resultText.textContent = `[!] ERROR: ${err.message}\n\n[!] Nota: Render puede tardar 50s en despertar. Intenta de nuevo.`;
             }
         }
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
+        function drawCaseBoard(data, target) {
+            const board = document.getElementById('caseBoard');
+            board.style.display = 'block';
+            document.getElementById('mainNode').textContent = target.substring(0, 12);
+
+            if (data.ip) {
+                const n = document.getElementById('nodeIp');
+                n.style.display = 'block'; n.textContent = `IP: ${data.ip}`;
+                document.getElementById('lineIp').style.display = 'block';
+            }
+            if (data.ports && data.ports.length > 0) {
+                const n = document.getElementById('nodePorts');
+                n.style.display = 'block'; n.textContent = `Ports: ${data.ports.slice(0,3).join(', ')}`;
+                document.getElementById('linePorts').style.display = 'block';
+            }
+            if (data.vulns && data.vulns.length > 0) {
+                const n = document.getElementById('nodeVulns');
+                n.style.display = 'block'; n.textContent = `CVEs: ${data.vulns.length}`;
+                document.getElementById('lineVulns').style.display = 'block';
+            }
+        }
+
+        function simulateAIResponse() {
+            if (!lastContext.data || !lastContext.target) return;
+            let response = "";
+            const t = lastContext.target;
+            const d = lastContext.data;
+
+            if (lastContext.tool === 'shodan') {
+                response = `Análisis de Shodan para **${t}**:\n📍 Org: ${d.org} | País: ${d.country}\n🔓 Puertos: ${d.ports.join(', ')}\n`;
+                if (d.vulns && d.vulns.length > 0) response += `⚠️ **ALERTA:** ${d.vulns.length} vulnerabilidades encontradas.`;
+                else response += `✅ No se encontraron CVEs conocidos.`;
+            } 
+            else if (lastContext.tool === 'sherlock') {
+                response = `Análisis de Sherlock para **${t}**:\n🔍 Se encontraron ${d.count} perfiles públicos.`;
+                if (d.count > 0) response += `\n🔗 Enlaces: ${d.found_sites.slice(0, 2).join(', ')}...`;
+            }
+            else if (lastContext.tool === 'nmap') {
+                response = `Análisis de Nmap para **${t}**:\n`;
+                if (d.output && d.output.includes('open')) response += `Se detectaron puertos abiertos. Revisa la terminal.`;
+                else response += `No se detectaron puertos abiertos comunes.`;
+            }
+            else if (lastContext.tool === 'subdomains') {
+                response = `Análisis de Subdominios para **${t}**:\n`;
+                if (d.subdomains && d.subdomains.length > 0) response += `🌐 Se encontraron ${d.subdomains.length} subdominios. Revisa la lista.`;
+                else response += `No se encontraron subdominios públicos.`;
+            }
+            else if (lastContext.tool === 'email-check') {
+                response = `Análisis de Email para **${t}**:\n`;
+                if (d.found) response += `⚠️ **ALERTA:** El email aparece en brechas de datos. Cambia tu contraseña.`;
+                else response += `✅ No se encontraron brechas conocidas para este email.`;
+            }
+            addAIMessage(response);
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            const chatDiv = document.getElementById('chatMessages');
+            chatDiv.innerHTML += `<div class="message user">${message}</div>`;
+            input.value = '';
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+
+            setTimeout(() => {
+                let reply = "Soy un simulador local. Revisa los datos en la terminal de la izquierda.";
+                const lower = message.toLowerCase();
+                if (lower.includes('shodan')) reply = "Shodan es ideal para ver servicios expuestos. Revisa los puertos abiertos.";
+                if (lower.includes('nmap')) reply = "Nmap escanea puertos. Si hay servicios abiertos, podrías intentar conectarte.";
+                if (lower.includes('sherlock')) reply = "Sherlock busca un username en redes sociales.";
+                if (lower.includes('subdominio') || lower.includes('subdomain')) reply = "Los subdominios son clave para encontrar paneles de administración ocultos.";
+                if (lower.includes('email')) reply = "Si el email está en brechas, usa contraseñas únicas y activa el 2FA.";
+                addAIMessage(reply);
+            }, 600);
+        }
+
+        function addAIMessage(text) {
+            const chatDiv = document.getElementById('chatMessages');
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'message ai';
+            aiMsg.innerHTML = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            chatDiv.appendChild(aiMsg);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
         }
     </script>
 </body>
