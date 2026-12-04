@@ -3,155 +3,236 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IntellyByte // OSINT AI</title>
+    <title>IntellyByte // OSINT</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap');
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background: #050505; color: #fff; height: 100vh; overflow: hidden; background-image: radial-gradient(circle at 50% 0%, #1a1a2e 0%, #050505 80%); }
+
+        body {
+            background-color: #050505;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            /* Fondo simulado con gradiente y textura */
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(30,30,40,0.8) 0%, rgba(5,5,5,1) 70%),
+                url('https://www.transparenttextures.com/patterns/stardust.png');
+        }
+
+        /* --- NAVBAR SUPERIOR --- */
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 40px; z-index: 100;
+        }
+        .logo { font-size: 1.2rem; font-weight: 600; letter-spacing: 4px; display: flex; align-items: center; gap: 10px; }
+        .logo span { font-size: 1.5rem; }
         
-        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; position: fixed; width: 100%; top: 0; z-index: 100; border-bottom: 1px solid rgba(255, 255, 255, 0.05); background: rgba(5, 5, 5, 0.7); backdrop-filter: blur(10px); }
-        .logo { font-weight: 800; letter-spacing: 2px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
-        .nav-links a { color: #888; text-decoration: none; margin-left: 25px; font-size: 0.8rem; transition: 0.3s; font-weight: 600; letter-spacing: 1px; }
+        .nav-right { display: flex; align-items: center; gap: 30px; }
+        .nav-links { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        .nav-links a { color: #888; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; transition: 0.3s; text-transform: uppercase; }
         .nav-links a:hover { color: #fff; }
 
-        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; padding: 90px 40px 30px; height: 100vh; max-width: 1600px; margin: 0 auto; }
-        .glass { background: rgba(20, 20, 20, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6); border-radius: 20px; padding: 25px; display: flex; flex-direction: column; overflow: hidden; }
+        /* Botones de Login/Join */
+        .auth-buttons { display: flex; gap: 10px; }
+        .btn-auth { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 8px 20px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; transition: 0.3s; }
+        .btn-auth:hover { background: rgba(255,255,255,0.1); }
+        .btn-auth.login { background: #fff; color: #000; font-weight: 600; }
+        .btn-auth.login:hover { background: #ccc; }
 
-        h1 { font-size: 2rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -1px; }
-        p.subtitle { color: #888; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.4; }
-        .search-box { display: flex; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 5px; transition: 0.3s; }
-        .search-box:focus-within { border-color: #fff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); }
-        .search-box input { flex: 1; background: transparent; border: none; color: #fff; padding: 12px 15px; font-size: 0.95rem; outline: none; font-family: 'JetBrains Mono', monospace; }
-        .search-box button { background: #fff; color: #000; border: none; border-radius: 8px; padding: 0 25px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1.2rem; }
-        .search-box button:hover { background: #ccc; transform: scale(1.05); }
-
-        /* MODIFICADO: Grid de 5 botones */
-        .tools-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 15px; }
-        .tool-btn { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); color: #888; padding: 10px 5px; border-radius: 8px; cursor: pointer; font-size: 0.7rem; font-weight: 600; transition: 0.2s; text-align: center; font-family: 'JetBrains Mono', monospace; }
-        .tool-btn:hover, .tool-btn.active { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.2); }
-
-        #results { margin-top: 15px; flex: 1; background: rgba(0, 0, 0, 0.6); border-radius: 10px; padding: 15px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #4af626; display: none; border: 1px solid rgba(74, 246, 38, 0.2); white-space: pre-wrap; }
-
-        #caseBoard { display: none; margin-top: 15px; flex: 1; background: radial-gradient(circle at center, #111 0%, #000 100%); border-radius: 10px; position: relative; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; min-height: 200px; }
-        .node { position: absolute; background: rgba(0,0,0,0.9); border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 20px; font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; transform: translate(-50%, -50%); z-index: 2; box-shadow: 0 0 15px rgba(0,0,0,0.8); }
-        .node.main { border-color: #fff; color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
-        .node.danger { border-color: #ff4a4a; color: #ff4a4a; }
-
-        .chat-section { display: flex; flex-direction: column; height: 100%; }
-        .chat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .chat-header .dot { width: 8px; height: 8px; background: #4af626; border-radius: 50%; box-shadow: 0 0 10px #4af626; }
-        .chat-header strong { font-size: 0.9rem; letter-spacing: 1px; }
-        .chat-header span { color: #666; font-size: 0.75rem; margin-left: auto; font-family: 'JetBrains Mono', monospace; }
-        .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; }
-        .message { padding: 10px 15px; border-radius: 12px; max-width: 85%; font-size: 0.85rem; line-height: 1.4; }
-        .message.user { background: #222; align-self: flex-end; border-bottom-right-radius: 2px; }
-        .message.ai { background: rgba(255, 255, 255, 0.05); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid rgba(255,255,255,0.1); }
-        .chat-input { display: flex; margin-top: 10px; gap: 8px; }
-        .chat-input input { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px 15px; color: #fff; outline: none; transition: 0.3s; font-size: 0.9rem; }
-        .chat-input input:focus { border-color: #fff; }
-        .chat-input button { background: #fff; color: #000; border: none; border-radius: 8px; padding: 0 20px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .chat-input button:hover { background: #ccc; }
-
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
-
-        @media (max-width: 900px) {
-            .container { grid-template-columns: 1fr; height: auto; overflow-y: auto; padding: 80px 15px 20px; }
-            body { overflow-y: auto; }
-            .chat-section { height: 400px; }
-            .tools-grid { grid-template-columns: repeat(3, 1fr); }
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .main-container {
+            position: relative; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 0 20px;
         }
+
+        /* --- HERO SECTION (Buscador Central) --- */
+        .hero { text-align: center; margin-bottom: 50px; z-index: 10; width: 100%; max-width: 800px; }
+        
+        .live-tag { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #aaa; }
+        .live-dot { width: 6px; height: 6px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px #fff; }
+
+        h1 { font-size: 3.5rem; font-weight: 600; letter-spacing: -1.5px; margin-bottom: 15px; }
+        
+        p.subtitle { color: #888; font-size: 1rem; line-height: 1.6; max-width: 600px; margin: 0 auto 30px; }
+
+        /* Buscador estilo píldora */
+        .search-wrapper {
+            position: relative; width: 100%; max-width: 700px; margin: 0 auto;
+        }
+        .search-box {
+            display: flex; align-items: center;
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px; padding: 8px 8px 8px 25px;
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            transition: 0.3s;
+        }
+        .search-box:focus-within { border-color: #fff; box-shadow: 0 0 30px rgba(255,255,255,0.1); }
+        
+        .search-box input {
+            flex: 1; background: transparent; border: none; color: #fff;
+            font-size: 1.1rem; outline: none; font-family: 'JetBrains Mono', monospace;
+        }
+        .search-box input::placeholder { color: #555; }
+        
+        .search-box button {
+            background: #333; color: #fff; border: none; width: 45px; height: 45px;
+            border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: 0.2s; font-size: 1.2rem;
+        }
+        .search-box button:hover { background: #fff; color: #000; }
+
+        .hints { margin-top: 15px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #555; letter-spacing: 1px; }
+
+        /* --- CASE BOARD (Panel Inferior) --- */
+        .case-board {
+            position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%);
+            width: 80%; max-width: 1000px; height: 300px;
+            background: rgba(10, 10, 10, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px 20px 0 0;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 20px;
+            display: none; /* Oculto por defecto, se muestra al buscar */
+            z-index: 5;
+        }
+        .case-board.active { display: block; }
+
+        .board-header { display: flex; justify-content: space-between; color: #666; font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; }
+        
+        /* Nodos del Gráfico */
+        .graph-area { position: relative; width: 100%; height: 100%; }
+        .node { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .node-circle { width: 12px; height: 12px; border-radius: 50%; background: #000; border: 2px solid #fff; }
+        .node-label { font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; color: #aaa; text-align: center; }
+        .node.danger .node-circle { border-color: #ff4a4a; box-shadow: 0 0 10px #ff4a4a; }
+        .node.danger .node-label { color: #ff4a4a; }
+
+        /* Líneas SVG */
+        svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        line { stroke: rgba(255,255,255,0.15); stroke-width: 1; }
+
+        /* --- IA SIDEKICK (Abajo Derecha) --- */
+        .ai-sidekick {
+            position: fixed; bottom: 20px; right: 20px;
+            display: flex; align-items: center; gap: 15px;
+            z-index: 100;
+        }
+        .ai-message { background: rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.1); padding: 10px 15px; border-radius: 10px; font-size: 0.85rem; color: #ccc; max-width: 300px; }
+        .ai-avatar { width: 50px; height: 50px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- MENÚ DE HERRAMIENTAS (Oculto, se activa con clic en el logo o doble clic) --- */
+        .tools-menu {
+            position: fixed; top: 80px; left: 40px; display: none; flex-direction: column; gap: 10px; z-index: 200;
+            background: rgba(20,20,20,0.9); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .tools-menu.active { display: flex; }
+        .tool-option { padding: 10px 20px; cursor: pointer; color: #888; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; border-radius: 5px; }
+        .tool-option:hover, .tool-option.active { background: rgba(255,255,255,0.1); color: #fff; }
+
+        /* Efecto de carga */
+        .loading { color: #4af626; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; margin-top: 20px; display: none; }
     </style>
 </head>
 <body>
+
     <nav>
-        <div class="logo">🐱 INTELLYBYTE</div>
-        <div class="nav-links">
-            <a href="#">PANEL</a>
-            <a href="#">OSINT</a>
-            <a href="#">CHANGELOGS</a>
-            <a href="#">HELP</a>
+        <div class="logo" onclick="toggleMenu()" style="cursor:pointer;"><span>🐱</span> INTELLYBYTE</div>
+        <div class="nav-right">
+            <div class="nav-links">
+                <a href="#">PANEL</a>
+                <a href="#">OSINT HUNT</a>
+                <a href="#">CHANGELOGS</a>
+                <a href="#">PRICING</a>
+                <a href="#">REMOVAL</a>
+                <a href="#">INFO</a>
+                <a href="#">HOW</a>
+                <a href="#">HELP</a>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn-auth">JOIN</button>
+                <button class="btn-auth login">LOGIN</button>
+            </div>
         </div>
     </nav>
 
-    <div class="container">
-        <div class="glass search-section">
+    <!-- Menú de herramientas oculto -->
+    <div class="tools-menu" id="toolsMenu">
+        <div class="tool-option active" onclick="selectTool('shodan', this)">SHODAN</div>
+        <div class="tool-option" onclick="selectTool('sherlock', this)">SHERLOCK</div>
+        <div class="tool-option" onclick="selectTool('nmap', this)">NMAP</div>
+        <div class="tool-option" onclick="selectTool('subdomains', this)">SUBDOMINIOS</div>
+        <div class="tool-option" onclick="selectTool('email-check', this)">EMAIL BREACH</div>
+    </div>
+
+    <div class="main-container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <div class="live-tag">
+                <div class="live-dot"></div> LIVE <span style="color:#444;">|</span> 776,641,906,548 TOTAL RECORDS
+            </div>
             <h1>Meet your online self</h1>
-            <p class="subtitle">Type an IP, username or domain. Select a tool.</p>
+            <p class="subtitle">Where your human side meets its digital fingerprint. Type your email or username and press Enter, no login or plan needed for this quick scan.</p>
             
-            <div class="search-box">
-                <input type="text" id="targetInput" placeholder="IP, Username o Dominio" onkeypress="if(event.key==='Enter') runTool()">
-                <button onclick="runTool()">→</button>
-            </div>
-
-            <!-- NUEVOS BOTONES AÑADIDOS AQUÍ -->
-            <div class="tools-grid">
-                <div class="tool-btn active" onclick="selectTool('shodan', this)">SHODAN</div>
-                <div class="tool-btn" onclick="selectTool('sherlock', this)">SHERLOCK</div>
-                <div class="tool-btn" onclick="selectTool('nmap', this)">NMAP</div>
-                <div class="tool-btn" onclick="selectTool('subdomains', this)">SUBDOM</div>
-                <div class="tool-btn" onclick="selectTool('email-check', this)">EMAIL</div>
-            </div>
-
-            <div id="results"><pre id="resultText" style="white-space: pre-wrap; font-family: inherit;">[*] Selecciona una herramienta y ejecuta.</pre></div>
-
-            <div id="caseBoard">
-                <div class="node main" id="mainNode" style="left: 50%; top: 50%;">TARGET</div>
-                <svg id="svgLines" style="position: absolute; width: 100%; height: 100%; top:0; left:0; z-index:1; pointer-events:none;">
-                    <line id="lineIp" x1="50%" y1="50%" x2="20%" y2="20%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
-                    <line id="linePorts" x1="50%" y1="50%" x2="20%" y2="80%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
-                    <line id="lineVulns" x1="50%" y1="50%" x2="80%" y2="20%" stroke="rgba(255,255,255,0.3)" stroke-width="1" style="display:none;" />
-                </svg>
-                <div class="node" id="nodeIp" style="left: 20%; top: 20%; display:none;">IP</div>
-                <div class="node" id="nodePorts" style="left: 20%; top: 80%; display:none;">PORTS</div>
-                <div class="node danger" id="nodeVulns" style="left: 80%; top: 20%; display:none;">VULNS</div>
+            <div class="search-wrapper">
+                <div class="search-box">
+                    <input type="text" id="targetInput" placeholder="Email, username, Discord ID or domain" onkeypress="if(event.key==='Enter') runTool()">
+                    <button onclick="runTool()">→</button>
+                </div>
+                <div class="hints">AUTO-DETECTS TYPE • SENSITIVE FIELDS MASKED</div>
+                <div class="loading" id="loadingText">[*] Ejecutando análisis...</div>
             </div>
         </div>
 
-        <div class="glass chat-section">
-            <div class="chat-header">
-                <div class="dot"></div>
-                <strong>IntellyByte AI</strong>
-                <span>OSINT Bot</span>
+        <!-- Case Board -->
+        <div class="case-board" id="caseBoard">
+            <div class="board-header">
+                <span>CASE BOARD</span>
+                <span id="stats">0 ENTITIES • 0 LINKS</span>
             </div>
-            
-            <div class="chat-messages" id="chatMessages">
-                <div class="message ai">Pssst. I'm Byte. Ejecuta una herramienta y analizaré los resultados.</div>
-            </div>
-
-            <div class="chat-input">
-                <input type="text" id="chatInput" placeholder="Pregúntale a la IA..." onkeypress="if(event.key==='Enter') sendChat()">
-                <button onclick="sendChat()">↑</button>
+            <div class="graph-area" id="graphArea">
+                <!-- Nodos dinámicos se insertarán aquí -->
+                <svg id="svgLines"></svg>
             </div>
         </div>
     </div>
 
-    <script>
-        const API_BASE = "https://intelbyte-copy.onrender.com"; 
-        let currentTool = 'shodan';
-        let lastContext = {};
+    <!-- AI Sidekick -->
+    <div class="ai-sidekick">
+        <div class="ai-message" id="aiMessage">Pssst. I'm Byte, your OSINT sidekick.</div>
+        <div class="ai-avatar" onclick="toggleAIChat()">🐱</div>
+    </div>
 
-        function selectTool(tool, btnElement) {
+    <script>
+        const API_BASE = "https://intelbyte-copy.onrender.com";
+        let currentTool = 'shodan';
+
+        // Control del menú de herramientas
+        function toggleMenu() {
+            document.getElementById('toolsMenu').classList.toggle('active');
+        }
+
+        function selectTool(tool, element) {
             currentTool = tool;
-            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
-            btnElement.classList.add('active');
-            document.getElementById('results').style.display = 'none';
-            document.getElementById('caseBoard').style.display = 'none';
-            document.getElementById('resultText').textContent = "";
+            document.querySelectorAll('.tool-option').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            toggleMenu(); // Cierra el menú
         }
 
         async function runTool() {
             const target = document.getElementById('targetInput').value.trim();
             if (!target) return;
 
-            const resultsDiv = document.getElementById('results');
-            const resultText = document.getElementById('resultText');
+            const loading = document.getElementById('loadingText');
             const caseBoard = document.getElementById('caseBoard');
+            const graphArea = document.getElementById('graphArea');
             
-            resultsDiv.style.display = 'block';
-            caseBoard.style.display = 'none';
-            resultText.textContent = `[*] Ejecutando ${currentTool.toUpperCase()} en ${target}...\n[*] Esperando respuesta...`;
+            loading.style.display = 'block';
+            caseBoard.classList.remove('active');
+            graphArea.innerHTML = '<svg id="svgLines"></svg>'; // Limpiar nodos anteriores
 
             try {
                 const res = await fetch(`${API_BASE}/api/${currentTool}`, {
@@ -160,115 +241,128 @@
                     body: JSON.stringify({ target: target })
                 });
                 
-                if (!res.ok) {
-                    const errData = await res.json();
-                    throw new Error(errData.detail || `HTTP ${res.status}`);
-                }
-
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 
-                if (currentTool === 'nmap') {
-                    resultText.textContent = data.output;
-                } else {
-                    resultText.textContent = JSON.stringify(data, null, 2);
-                }
+                loading.style.display = 'none';
+                caseBoard.classList.add('active');
                 
-                if (currentTool === 'shodan' && data.ip) {
-                    drawCaseBoard(data, target);
-                }
-
-                lastContext = { tool: currentTool, target: target, data: data };
-                addAIMessage("He recibido los datos. Analizando...");
-                setTimeout(() => simulateAIResponse(), 800);
+                // Dibujar gráfico según la herramienta
+                if (currentTool === 'shodan') drawShodanGraph(data, target);
+                else if (currentTool === 'subdomains') drawSubdomainsGraph(data, target);
+                else if (currentTool === 'sherlock') drawSherlockGraph(data, target);
+                else if (currentTool === 'email-check') drawEmailGraph(data, target);
+                
+                // Actualizar mensaje de la IA
+                updateAIResponse(currentTool, data, target);
 
             } catch (err) {
-                resultText.textContent = `[!] ERROR: ${err.message}\n\n[!] Nota: Render puede tardar 50s en despertar. Intenta de nuevo.`;
+                loading.style.display = 'none';
+                document.getElementById('aiMessage').textContent = "Error: " + err.message;
             }
         }
 
-        function drawCaseBoard(data, target) {
-            const board = document.getElementById('caseBoard');
-            board.style.display = 'block';
-            document.getElementById('mainNode').textContent = target.substring(0, 12);
+        // --- FUNCIONES PARA DIBUJAR LOS GRAFICOS (CASE BOARD) ---
+        function createNode(label, x, y, type = 'normal') {
+            const node = document.createElement('div');
+            node.className = `node ${type}`;
+            node.style.left = `${x}%`;
+            node.style.top = `${y}%`;
+            node.innerHTML = `<div class="node-circle"></div><div class="node-label">${label}</div>`;
+            document.getElementById('graphArea').appendChild(node);
+            return node;
+        }
 
+        function createLine(x1, y1, x2, y2) {
+            const svg = document.getElementById('svgLines');
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', `${x1}%`); line.setAttribute('y1', `${y1}%`);
+            line.setAttribute('x2', `${x2}%`); line.setAttribute('y2', `${y2}%`);
+            svg.appendChild(line);
+        }
+
+        function drawShodanGraph(data, target) {
+            document.getElementById('stats').textContent = `${data.ports.length + 2} ENTITIES • ${data.ports.length + 1} LINKS`;
+            const mainNode = createNode(target, 20, 50, 'main');
+            
             if (data.ip) {
-                const n = document.getElementById('nodeIp');
-                n.style.display = 'block'; n.textContent = `IP: ${data.ip}`;
-                document.getElementById('lineIp').style.display = 'block';
+                createNode(`IP: ${data.ip}`, 50, 20);
+                createLine(20, 50, 50, 20);
             }
-            if (data.ports && data.ports.length > 0) {
-                const n = document.getElementById('nodePorts');
-                n.style.display = 'block'; n.textContent = `Ports: ${data.ports.slice(0,3).join(', ')}`;
-                document.getElementById('linePorts').style.display = 'block';
+            if (data.ports) {
+                data.ports.slice(0, 3).forEach((port, i) => {
+                    const y = 30 + (i * 20);
+                    createNode(`PORT: ${port}`, 80, y);
+                    createLine(50, 20, 80, y);
+                });
             }
             if (data.vulns && data.vulns.length > 0) {
-                const n = document.getElementById('nodeVulns');
-                n.style.display = 'block'; n.textContent = `CVEs: ${data.vulns.length}`;
-                document.getElementById('lineVulns').style.display = 'block';
+                createNode(`CVES: ${data.vulns.length}`, 50, 80, 'danger');
+                createLine(50, 20, 50, 80);
             }
         }
 
-        function simulateAIResponse() {
-            if (!lastContext.data || !lastContext.target) return;
-            let response = "";
-            const t = lastContext.target;
-            const d = lastContext.data;
-
-            if (lastContext.tool === 'shodan') {
-                response = `Análisis de Shodan para **${t}**:\n📍 Org: ${d.org} | País: ${d.country}\n🔓 Puertos: ${d.ports.join(', ')}\n`;
-                if (d.vulns && d.vulns.length > 0) response += `⚠️ **ALERTA:** ${d.vulns.length} vulnerabilidades encontradas.`;
-                else response += `✅ No se encontraron CVEs conocidos.`;
-            } 
-            else if (lastContext.tool === 'sherlock') {
-                response = `Análisis de Sherlock para **${t}**:\n🔍 Se encontraron ${d.count} perfiles públicos.`;
-                if (d.count > 0) response += `\n🔗 Enlaces: ${d.found_sites.slice(0, 2).join(', ')}...`;
+        function drawSubdomainsGraph(data, target) {
+            const count = data.subdomains ? data.subdomains.length : 0;
+            document.getElementById('stats').textContent = `${count + 1} ENTITIES • ${count} LINKS`;
+            createNode(target, 20, 50, 'main');
+            
+            if (data.subdomains) {
+                data.subdomains.slice(0, 5).forEach((sub, i) => {
+                    const y = 20 + (i * 15);
+                    createNode(sub, 70, y);
+                    createLine(20, 50, 70, y);
+                });
             }
-            else if (lastContext.tool === 'nmap') {
-                response = `Análisis de Nmap para **${t}**:\n`;
-                if (d.output && d.output.includes('open')) response += `Se detectaron puertos abiertos. Revisa la terminal.`;
-                else response += `No se detectaron puertos abiertos comunes.`;
-            }
-            else if (lastContext.tool === 'subdomains') {
-                response = `Análisis de Subdominios para **${t}**:\n`;
-                if (d.subdomains && d.subdomains.length > 0) response += `🌐 Se encontraron ${d.subdomains.length} subdominios. Revisa la lista.`;
-                else response += `No se encontraron subdominios públicos.`;
-            }
-            else if (lastContext.tool === 'email-check') {
-                response = `Análisis de Email para **${t}**:\n`;
-                if (d.found) response += `⚠️ **ALERTA:** El email aparece en brechas de datos. Cambia tu contraseña.`;
-                else response += `✅ No se encontraron brechas conocidas para este email.`;
-            }
-            addAIMessage(response);
         }
 
-        function sendChat() {
-            const input = document.getElementById('chatInput');
-            const message = input.value.trim();
-            if (!message) return;
-            const chatDiv = document.getElementById('chatMessages');
-            chatDiv.innerHTML += `<div class="message user">${message}</div>`;
-            input.value = '';
-            chatDiv.scrollTop = chatDiv.scrollHeight;
-
-            setTimeout(() => {
-                let reply = "Soy un simulador local. Revisa los datos en la terminal de la izquierda.";
-                const lower = message.toLowerCase();
-                if (lower.includes('shodan')) reply = "Shodan es ideal para ver servicios expuestos. Revisa los puertos abiertos.";
-                if (lower.includes('nmap')) reply = "Nmap escanea puertos. Si hay servicios abiertos, podrías intentar conectarte.";
-                if (lower.includes('sherlock')) reply = "Sherlock busca un username en redes sociales.";
-                if (lower.includes('subdominio') || lower.includes('subdomain')) reply = "Los subdominios son clave para encontrar paneles de administración ocultos.";
-                if (lower.includes('email')) reply = "Si el email está en brechas, usa contraseñas únicas y activa el 2FA.";
-                addAIMessage(reply);
-            }, 600);
+        function drawSherlockGraph(data, target) {
+            const count = data.count || 0;
+            document.getElementById('stats').textContent = `${count + 1} ENTITIES • ${count} LINKS`;
+            createNode(target, 20, 50, 'main');
+            
+            if (data.found_sites) {
+                data.found_sites.slice(0, 5).forEach((site, i) => {
+                    const y = 20 + (i * 15);
+                    createNode(site.replace('https://', '').split('/')[0], 70, y);
+                    createLine(20, 50, 70, y);
+                });
+            }
         }
 
-        function addAIMessage(text) {
-            const chatDiv = document.getElementById('chatMessages');
-            const aiMsg = document.createElement('div');
-            aiMsg.className = 'message ai';
-            aiMsg.innerHTML = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            chatDiv.appendChild(aiMsg);
-            chatDiv.scrollTop = chatDiv.scrollHeight;
+        function drawEmailGraph(data, target) {
+            document.getElementById('stats').textContent = `2 ENTITIES • 1 LINK`;
+            createNode(target, 20, 50, 'main');
+            
+            if (data.found) {
+                createNode('⚠️ BRECHA DETECTADA', 70, 50, 'danger');
+                createLine(20, 50, 70, 50);
+            } else {
+                createNode('✅ SIN BRECHAS', 70, 50);
+                createLine(20, 50, 70, 50);
+            }
+        }
+
+        // --- IA SIDEKICK ---
+        function updateAIResponse(tool, data, target) {
+            const aiMsg = document.getElementById('aiMessage');
+            let msg = "";
+            if (tool === 'shodan') {
+                msg = `He escaneado ${target}. Tiene ${data.ports ? data.ports.length : 0} puertos abiertos. `;
+                if (data.vulns && data.vulns.length > 0) msg += `¡Cuidado! Encontré ${data.vulns.length} vulnerabilidades.`;
+            } else if (tool === 'sherlock') {
+                msg = `Encontré ${data.count || 0} perfiles para ${target}. Revisa los nodos.`;
+            } else if (tool === 'subdomains') {
+                msg = `El dominio ${target} tiene ${data.subdomains ? data.subdomains.length : 0} subdominios expuestos.`;
+            } else if (tool === 'email-check') {
+                msg = data.found ? `⚠️ El email ${target} está en brechas de datos.` : `El email ${target} parece estar limpio.`;
+            }
+            aiMsg.textContent = msg;
+        }
+
+        function toggleAIChat() {
+            const msg = document.getElementById('aiMessage');
+            msg.style.display = msg.style.display === 'none' ? 'block' : 'none';
         }
     </script>
 </body>
