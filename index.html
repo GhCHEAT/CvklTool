@@ -17,7 +17,7 @@
             --text-primary: #f4f4f5;
             --text-secondary: #a1a1aa;
             --text-muted: #52525b;
-            --accent: #ffffff;
+            --accent: #f5b72f;
             --status-green: #10b981;
             --status-amber: #f59e0b;
             --status-red: #ef4444;
@@ -129,6 +129,71 @@
 
         @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .hero h1 { font-size: 32px; } }
 
+        /* =========================================
+           OSINT TOOLKIT REDISEÑADO (ESTILO INTELBYTE)
+           ========================================= */
+        .tool-library { 
+            width: calc(100% - 40px); max-width: 1200px; margin: 28px auto; 
+            padding: 24px; border: 1px solid var(--border-color); border-radius: 12px; 
+            background: var(--bg-panel); 
+        }
+        .library-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+        .library-title { 
+            color: var(--accent); font: 700 14px 'JetBrains Mono', monospace; 
+            letter-spacing: 2px; text-transform: uppercase;
+        }
+        .library-desc { color: var(--text-muted); font-size: 12px; line-height: 1.6; margin-top: 6px; max-width: 760px; }
+        
+        .library-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .library-search, .library-filter { 
+            background: #09090b; color: var(--text-primary); 
+            border: 1px solid var(--border-color); border-radius: 6px; 
+            padding: 10px 14px; font: 11px 'JetBrains Mono', monospace; 
+            outline: none; transition: border-color 0.2s;
+        }
+        .library-search:focus, .library-filter:focus { border-color: var(--border-highlight); }
+        .library-search { flex: 1; min-width: 200px; }
+        .library-filter { max-width: 240px; }
+
+        .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .tool-card { 
+            background: var(--bg-card); border: 1px solid var(--border-color); 
+            border-radius: 10px; padding: 16px; min-width: 0; 
+            display: flex; flex-direction: column;
+            transition: border-color 0.2s, transform 0.1s;
+        }
+        .tool-card:hover { border-color: var(--border-highlight); }
+        
+        .tool-card h3 { font: 700 12px 'JetBrains Mono', monospace; color: var(--text-primary); letter-spacing: 0.5px; margin-bottom: 4px; }
+        .tool-card p { color: var(--text-secondary); font-size: 11px; line-height: 1.5; margin: 8px 0 14px; flex: 1; }
+        
+        .tool-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .tool-category { color: var(--text-muted); font: 9px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+        .tool-status { 
+            font: 9px 'JetBrains Mono', monospace; border: 1px solid var(--border-highlight); 
+            color: var(--text-secondary); border-radius: 20px; padding: 3px 8px; white-space: nowrap;
+        }
+        .tool-status.ready { color: var(--accent); border-color: rgba(245, 183, 47, 0.3); }
+        .tool-status.setup { color: var(--status-amber); border-color: rgba(245, 158, 11, 0.3); }
+        
+        .tool-action { 
+            width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border-highlight); 
+            color: var(--text-primary); border-radius: 6px; padding: 10px; cursor: pointer; 
+            font: 10px 'JetBrains Mono', monospace; transition: all 0.2s; margin-top: auto;
+        }
+        .tool-action:hover { background: rgba(255,255,255,0.08); }
+        .tool-action.ready { border-color: var(--accent); color: var(--accent); }
+        .tool-action.ready:hover { background: rgba(245, 183, 47, 0.1); }
+
+        .library-note { color: var(--text-muted); font: 10px/1.6 'JetBrains Mono', monospace; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 16px; }
+
+        @media(max-width: 900px) { .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media(max-width: 560px) { 
+            .tool-grid { grid-template-columns: 1fr; } 
+            .tool-library { width: calc(100% - 20px); padding: 16px; } 
+            .library-filter { max-width: none; flex: 1; } 
+        }
+
         .backend-settings { max-width: 1100px; margin: 18px auto 0; padding: 20px; border: 1px solid var(--border-highlight); border-radius: 12px; background: rgba(17,17,20,.96); width: calc(100% - 40px); }
         .settings-head, .settings-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
         .settings-title { font:700 12px 'JetBrains Mono',monospace; letter-spacing:2px; }
@@ -184,7 +249,7 @@
         </div>
         <h1>Meet your online trace</h1>
         <p>
-            Investiga identificadores y activos públicos: usuario, dominio, IP, correo, teléfono o Discord ID. Los módulos de backend requieren configurar Intelbyte.
+            Investiga usuarios, dominios, IP, correos, teléfonos y Discord ID. Sherlock, Shodan y el grafo de pivotes se ejecutan dentro de CVKLTOOL mediante Intelbyte.
         </p>
 
         <div class="search-wrapper">
@@ -207,7 +272,8 @@
             <button class="module-pill" data-mode="sherlock" onclick="setMode('sherlock')">Sherlock API</button>
             <button class="module-pill" data-mode="shodan" onclick="setMode('shodan')">Shodan API</button>
             <button class="module-pill" data-mode="nmap" onclick="setMode('nmap')">Nmap API</button>
-            <button class="module-pill" data-mode="subdomains" onclick="setMode('subdomains')">Subdominios API</button>
+            <button class="module-pill" data-mode="subdomains" onclick="setMode('subdomains')">Subdominios</button>
+            <button class="module-pill" data-mode="maltego" onclick="setMode('maltego')">Maltego Graph</button>
         </div>
     </section>
 
@@ -215,13 +281,13 @@
         <div class="settings-head">
             <div>
                 <div class="settings-title">INTELBYTE BACKEND</div>
-                <div class="settings-sub">Conecta este panel con tu API FastAPI. Las claves secretas se gestionan en el servidor.</div>
+                <div class="settings-sub">Sherlock, Shodan y Nmap se ejecutan desde este panel mediante Intelbyte. Las claves secretas permanecen en el servidor.</div>
             </div>
             <button class="ext-btn" type="button" onclick="toggleBackendSettings()">CERRAR</button>
         </div>
         <div class="settings-grid">
             <label>URL base del backend
-                <input id="backendUrl" class="settings-input" type="url" placeholder="https://intelbyte-copy.onrender.com">
+                <input id="backendUrl" class="settings-input" type="url" placeholder="https://intelbyte-backend.onrender.com">
             </label>
             <label>Ruta Sherlock
                 <input id="sherlockPath" class="settings-input" value="/api/sherlock">
@@ -232,7 +298,7 @@
             <label>Ruta Nmap
                 <input id="nmapPath" class="settings-input" value="/api/nmap">
             </label>
-            <label>Ruta Subdominios
+            <label>Ruta Subdominios (no usada)
                 <input id="subdomainsPath" class="settings-input" value="/api/subdomains">
             </label>
         </div>
@@ -241,6 +307,27 @@
             <button class="ext-btn" type="button" onclick="testBackend()">PROBAR CONEXIÓN</button>
             <span id="backendStatus" class="backend-status">BACKEND NO CONFIGURADO</span>
         </div>
+    </section>
+
+    <!-- OSINT TOOLKIT REDISEÑADO -->
+    <section class="tool-library" id="toolLibrary">
+        <div class="library-head">
+            <div>
+                <div class="library-title">OSINT TOOLKIT // CATÁLOGO INTEGRADO</div>
+                <p class="library-desc">Módulos de investigación pasiva, verificación y análisis. Los módulos marcados como disponibles reutilizan funciones que ya existen en CVKLTool. Los conectores que requieren API o instalación se identifican claramente, sin simular resultados.</p>
+            </div>
+        </div>
+        <div class="library-controls">
+            <input class="library-search" id="toolSearch" type="search" placeholder="Buscar herramienta o función..." oninput="renderToolLibrary()" aria-label="Buscar herramienta">
+            <select class="library-filter" id="toolCategory" onchange="renderToolLibrary()" aria-label="Filtrar categoría">
+                <option value="all">Todas las categorías</option>
+                <option>Usuarios</option><option>Identidad</option><option>Dominios</option>
+                <option>Correo</option><option>Reconocimiento</option><option>Metadatos</option>
+                <option>Geolocalización</option><option>Redes sociales</option><option>Inteligencia de amenazas</option>
+            </select>
+        </div>
+        <div class="tool-grid" id="toolGrid" aria-live="polite"></div>
+        <p class="library-note">NOTA: disponibilidad real depende de las APIs, permisos, límites y componentes instalados. No se consultan bases privadas ni se garantiza la existencia de cuentas o datos.</p>
     </section>
 
     <main class="workspace">
@@ -298,16 +385,14 @@
         const canvas = document.getElementById('nodeCanvas');
         const runButton = document.getElementById('runButton');
 
-        // Configuración por defecto (TU URL DE RENDER)
         const backendDefaults = {
-            baseUrl: "https://intelbyte-copy.onrender.com",
+            baseUrl: "https://intelbyte-backend.onrender.com",
             sherlockPath: "/api/sherlock",
             shodanPath: "/api/shodan",
             nmapPath: "/api/nmap",
             subdomainsPath: "/api/subdomains"
         };
 
-        // Inicializar input de URL
         const backendUrlInput = document.getElementById("backendUrl");
         if (backendUrlInput) backendUrlInput.value = getBackendConfig().baseUrl;
 
@@ -400,7 +485,7 @@
                 if (response.ok) {
                     const spec = await response.json();
                     const paths = Object.keys(spec.paths || {});
-                    const expected = [getBackendConfig().sherlockPath, getBackendConfig().shodanPath, getBackendConfig().nmapPath, getBackendConfig().subdomainsPath];
+                    const expected = [getBackendConfig().sherlockPath, getBackendConfig().shodanPath, getBackendConfig().nmapPath];
                     const found = expected.filter(path => paths.includes(path)).length;
                     setBackendStatus(`API ACTIVA · ${found}/${expected.length} RUTAS DETECTADAS`, found === expected.length ? "var(--status-green)" : "var(--status-amber)");
                 } else { setBackendStatus(`OPENAPI HTTP ${response.status}`, "var(--status-amber)"); }
@@ -436,15 +521,9 @@
         }
 
         async function analyzeSubdomainsBackend(domain, graphNodes) {
-            const cfg = getBackendConfig();
-            const data = await postIntelbyte(cfg.subdomainsPath, { target: domain, domain });
-            renderBackendResult("SUBDOMINIOS · RESULTADO DEL BACKEND", data);
-            graphNodes.push({ type: "DOMAIN", value: domain });
-            if (data.subdomains) {
-                data.subdomains.slice(0, 5).forEach(sub => {
-                    graphNodes.push({ type: "SUBDOMAIN", value: sub });
-                });
-            }
+            addNote("SUBDOMINIOS · consulta pasiva DNS y certificados públicos.");
+            await analyzeDomain(domain, graphNodes);
+            graphNodes.push({ type: "SUBDOMAIN LOOKUP", value: domain });
         }
 
         async function analyzeIP(ip, graphNodes) {
@@ -603,6 +682,111 @@
             }
         }
 
+        async function analyzeMaltegoGraph(query, graphNodes) {
+            const entityType = detectEntityType(query);
+            addNote(`MALTEGO GRAPH · pivotes para ${entityType.toUpperCase()}: ${escapeHtml(query)}`);
+            graphNodes.push({ type: "ENTITY", value: query });
+
+            if (entityType === "ip") {
+                await analyzeShodanBackend(query, graphNodes);
+                await analyzeIP(query, graphNodes);
+            } else if (entityType === "domain") {
+                await analyzeDomain(query, graphNodes);
+                const host = query.replace(/^https?:\/\//i, "").split("/")[0];
+                graphNodes.push({ type: "DOMAIN", value: host });
+            } else if (entityType === "username") {
+                const username = query.replace(/^@/, "");
+                await analyzeSherlockBackend(username, graphNodes);
+                await analyzeUsername(username, graphNodes);
+            } else if (entityType === "email") {
+                await analyzeEmail(query, graphNodes);
+            } else if (entityType === "phone") {
+                analyzePhone(query, graphNodes);
+            } else if (entityType === "discord") {
+                analyzeDiscord(query, graphNodes);
+            } else {
+                throw new Error("Tipo de entidad no compatible con los pivotes del grafo.");
+            }
+            addNote(`Grafo generado con ${graphNodes.length} entidades y relaciones. Los resultados permanecen en CVKLTOOL.`);
+        }
+
+        const cvklToolCatalog = [
+          {name:"Sherlock",cat:"Usuarios",desc:"Busca coincidencias públicas de un nombre de usuario en plataformas compatibles.",status:"ready",mode:"sherlock"},
+          {name:"WhatsMyName",cat:"Usuarios",desc:"Comprobación de presencia pública de alias; conector dedicado pendiente.",status:"setup",mode:"username"},
+          {name:"Namechk",cat:"Usuarios",desc:"Verificación de disponibilidad y presencia de alias; conector dedicado pendiente.",status:"setup",mode:"username"},
+          {name:"UserSearch",cat:"Usuarios",desc:"Búsqueda en plataformas adicionales; conector dedicado pendiente.",status:"setup",mode:"username"},
+          {name:"Spokeo",cat:"Identidad",desc:"Servicio externo de directorios. No se habilitan búsquedas invasivas de personas; requiere evaluación legal y API.",status:"setup",mode:"username"},
+          {name:"Pipl",cat:"Identidad",desc:"Proveedor de identidad sujeto a cuenta y permisos; no conectado a CVKLTool.",status:"setup",mode:"username"},
+          {name:"Intelius",cat:"Identidad",desc:"Servicio externo de registros; no se consultan perfiles privados desde este panel.",status:"setup",mode:"username"},
+          {name:"TruePeopleSearch",cat:"Identidad",desc:"Directorio de personas no integrado. No se automatizan búsquedas de datos personales.",status:"setup",mode:"username"},
+          {name:"WHOIS / RDAP",cat:"Dominios",desc:"Consulta registral pública del dominio. La vista avanzada necesita un conector RDAP.",status:"setup",mode:"domain"},
+          {name:"ViewDNS",cat:"Dominios",desc:"Investigación DNS e infraestructura; conector dedicado pendiente.",status:"setup",mode:"domain"},
+          {name:"BuiltWith",cat:"Dominios",desc:"Identificación de tecnologías web mediante API o proveedor compatible.",status:"setup",mode:"domain"},
+          {name:"SecurityTrails",cat:"Dominios",desc:"Historial DNS y subdominios mediante API y clave privada en servidor.",status:"setup",mode:"subdomains"},
+          {name:"Have I Been Pwned",cat:"Correo",desc:"Comprobación de exposición con API autorizada y clave protegida en backend.",status:"setup",mode:"email"},
+          {name:"Hunter.io",cat:"Correo",desc:"Descubrimiento/verificación de correos de dominios propios o autorizados; requiere API.",status:"setup",mode:"email"},
+          {name:"DeHashed",cat:"Correo",desc:"Servicio de inteligencia de exposición con cuenta/API; no se consultan datos privados aquí.",status:"setup",mode:"email"},
+          {name:"MailTester",cat:"Correo",desc:"Verificación técnica de entregabilidad; integración SMTP/API pendiente.",status:"setup",mode:"email"},
+          {name:"Holehe",cat:"Correo",desc:"Auditoría de exposición de correo en servicios compatibles; backend adicional requerido.",status:"setup",mode:"email"},
+          {name:"IntelX",cat:"Inteligencia de amenazas",desc:"Búsqueda en índices públicos y archivos mediante API; requiere clave y backend.",status:"setup",mode:"dorks"},
+          {name:"LeakCheck",cat:"Inteligencia de amenazas",desc:"Servicio externo de comprobación de exposición; API y autorización requeridas.",status:"setup",mode:"email"},
+          {name:"BreachDirectory",cat:"Inteligencia de amenazas",desc:"Conector de consulta de exposición pendiente; no se realizan búsquedas de credenciales.",status:"setup",mode:"email"},
+          {name:"Shodan",cat:"Reconocimiento",desc:"Consulta de activos y servicios expuestos mediante Intelbyte y su clave de servidor.",status:"ready",mode:"shodan"},
+          {name:"Censys",cat:"Reconocimiento",desc:"Inventario de activos de Internet mediante API de Censys; integración pendiente.",status:"setup",mode:"ip"},
+          {name:"ZoomEye",cat:"Reconocimiento",desc:"Búsqueda de servicios expuestos mediante API; integración pendiente.",status:"setup",mode:"ip"},
+          {name:"theHarvester",cat:"Reconocimiento",desc:"Recolección pasiva de información de dominios; requiere instalar el módulo en backend.",status:"setup",mode:"domain"},
+          {name:"SpiderFoot",cat:"Reconocimiento",desc:"Automatización OSINT modular; requiere instancia propia y autenticación.",status:"setup",mode:"domain"},
+          {name:"Recon-ng",cat:"Reconocimiento",desc:"Framework modular de reconocimiento; requiere instalación controlada en servidor.",status:"setup",mode:"domain"},
+          {name:"Maltego Graph",cat:"Reconocimiento",desc:"Grafo de entidades y pivotes propio dentro de CVKLTool; no es el producto oficial Maltego.",status:"ready",mode:"maltego"},
+          {name:"ExifTool",cat:"Metadatos",desc:"Extracción local de metadatos de archivos; integración de procesamiento local pendiente.",status:"setup",mode:"decode"},
+          {name:"Metadata2Go",cat:"Metadatos",desc:"Análisis de metadatos; conector externo pendiente. Evita subir archivos sensibles.",status:"setup",mode:"decode"},
+          {name:"FOCA",cat:"Metadatos",desc:"Análisis de metadatos de documentos; requiere herramienta/servicio compatible.",status:"setup",mode:"decode"},
+          {name:"PDF Analyzer",cat:"Metadatos",desc:"Inspección de estructura y metadatos PDF; módulo local pendiente.",status:"setup",mode:"decode"},
+          {name:"Google Maps",cat:"Geolocalización",desc:"Pivote geográfico de lugares públicos; no rastrea la ubicación de personas.",status:"setup",mode:"dorks"},
+          {name:"Yandex Maps",cat:"Geolocalización",desc:"Referencia cartográfica pública para ubicaciones conocidas.",status:"setup",mode:"dorks"},
+          {name:"WiGLE",cat:"Geolocalización",desc:"Datos públicos de redes Wi-Fi; requiere cuenta/API y uso respetuoso de privacidad.",status:"setup",mode:"dorks"},
+          {name:"GeoSpy",cat:"Geolocalización",desc:"Servicio de análisis geográfico externo; no integrado ni habilitado en este panel.",status:"setup",mode:"dorks"},
+          {name:"Social Searcher",cat:"Redes sociales",desc:"Búsqueda de menciones públicas; conector/API pendiente.",status:"setup",mode:"dorks"},
+          {name:"Reddit Search",cat:"Redes sociales",desc:"Búsqueda dedicada de contenido público de Reddit; conector/API pendiente.",status:"setup",mode:"dorks"},
+          {name:"CrowdTangle",cat:"Redes sociales",desc:"Herramienta de análisis social cuyo acceso/disponibilidad depende de Meta; no conectada.",status:"setup",mode:"dorks"},
+          {name:"TweetDeck / X Search",cat:"Redes sociales",desc:"Investigación de publicaciones públicas; API de X no conectada.",status:"setup",mode:"dorks"}
+        ];
+
+        function renderToolLibrary() {
+          const grid = document.getElementById('toolGrid'); if (!grid) return;
+          const q = (document.getElementById('toolSearch')?.value || '').trim().toLowerCase();
+          const cat = document.getElementById('toolCategory')?.value || 'all';
+          const items = cvklToolCatalog.filter(t => (cat === 'all' || t.cat === cat) && (!q || `${t.name} ${t.cat} ${t.desc}`.toLowerCase().includes(q)));
+          grid.innerHTML = items.map((t) => `
+            <article class="tool-card">
+                <div class="tool-meta">
+                    <span class="tool-category">${escapeHtml(t.cat)}</span>
+                    <span class="tool-status ${t.status}">${t.status === 'ready' ? 'MÓDULO DISPONIBLE' : 'CONECTOR PENDIENTE'}</span>
+                </div>
+                <h3>${escapeHtml(t.name)}</h3>
+                <p>${escapeHtml(t.desc)}</p>
+                <button class="tool-action ${t.status}" type="button" onclick="launchCatalogTool('${t.name.replace(/'/g, "\\'")}','${t.mode}')">
+                    ${t.status === 'ready' ? 'ABRIR MÓDULO' : 'VER REQUISITOS'}
+                </button>
+            </article>
+          `).join('');
+          if (!items.length) grid.innerHTML = '<p class="ai-note" style="grid-column: 1/-1; text-align: center;">No hay herramientas que coincidan con la búsqueda.</p>';
+        }
+
+        function launchCatalogTool(name, mode) {
+          const tool = cvklToolCatalog.find(t => t.name === name);
+          const input = document.getElementById('targetInput');
+          if (tool?.status === 'ready') {
+            setMode(mode);
+            input?.focus();
+            addNote(`${escapeHtml(name)} seleccionado. Introduce un objetivo propio o autorizado y pulsa analizar.`);
+            document.getElementById('targetInput')?.scrollIntoView({behavior:'smooth',block:'center'});
+          } else {
+            addNote(`<b>${escapeHtml(name)} · INTEGRACIÓN PENDIENTE</b><br>${escapeHtml(tool?.desc || 'Este módulo necesita configuración adicional.')}<br>No se simularán resultados: para activarlo hace falta un conector legítimo, sus permisos y, cuando corresponda, una clave guardada en el backend.`);
+            document.querySelector('.workspace')?.scrollIntoView({behavior:'smooth',block:'start'});
+          }
+        }
+
         async function runOsint() {
             const rawQuery = inputEl.value.trim();
             if (!rawQuery) return;
@@ -628,6 +812,7 @@
                 else if (type === 'shodan') await analyzeShodanBackend(rawQuery, graphNodes);
                 else if (type === 'nmap') { if(confirm('¿Autorizas el escaneo?')) await analyzeNmapBackend(rawQuery, graphNodes); }
                 else if (type === 'subdomains') await analyzeSubdomainsBackend(rawQuery, graphNodes);
+                else if (type === 'maltego') await analyzeMaltegoGraph(rawQuery, graphNodes);
             } catch (err) {
                 addPivotRow('ERROR', escapeHtml(err.message || 'La consulta no pudo completarse.'), 'API / CORS / TIMEOUT');
             } finally {
@@ -757,6 +942,8 @@
         }
 
         function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        renderToolLibrary();
     </script>
 </body>
 </html>
