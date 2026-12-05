@@ -17,7 +17,7 @@
             --text-primary: #f4f4f5;
             --text-secondary: #a1a1aa;
             --text-muted: #52525b;
-            --accent: #ffffff; /* Blanco puro en lugar de dorado */
+            --accent: #ffffff; 
             --status-green: #10b981;
             --status-amber: #f59e0b;
             --status-red: #ef4444;
@@ -84,7 +84,27 @@
         }
         .module-pill:hover, .module-pill.active { border-color: var(--text-primary); color: var(--text-primary); background: #202024; }
 
-        .workspace { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1px; background-color: var(--border-color); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); margin-top: 26px; flex: 1; min-height: 480px; }
+        /* =========================================
+           WORKSPACE MOVIDO ARRIBA (STICKY)
+           ========================================= */
+        .workspace { 
+            display: grid; 
+            grid-template-columns: 1.15fr 0.85fr; 
+            gap: 1px; 
+            background-color: var(--border-color); 
+            border-top: 1px solid var(--border-color); 
+            border-bottom: 1px solid var(--border-color); 
+            margin: 26px auto 0; 
+            width: 100%;
+            max-width: 1200px; /* Se ajusta al ancho del toolkit */
+            flex: 1; 
+            min-height: 480px; 
+            position: sticky; /* Se queda pegado arriba */
+            top: 0;
+            z-index: 50;
+            background: var(--bg-main);
+        }
+
         .panel-left, .panel-right { background-color: var(--bg-main); padding: 28px 36px; position: relative; }
         .panel-header { display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 
@@ -127,13 +147,13 @@
         .sidekick-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-secondary); }
         .sidekick-status { color: var(--status-green); font-size: 10px; }
 
-        @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .hero h1 { font-size: 32px; } }
+        @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; position: relative; } .hero h1 { font-size: 32px; } }
 
         /* =========================================
-           OSINT TOOLKIT REDISEÑADO (ESTILO INTELBYTE)
+           OSINT TOOLKIT 
            ========================================= */
         .tool-library { 
-            width: calc(100% - 40px); max-width: 1200px; margin: 28px auto; 
+            width: calc(100% - 40px); max-width: 1200px; margin: 20px auto 40px; 
             padding: 24px; border: 1px solid var(--border-color); border-radius: 12px; 
             background: var(--bg-panel); 
         }
@@ -174,7 +194,6 @@
             color: var(--text-secondary); border-radius: 20px; padding: 3px 8px; white-space: nowrap;
         }
         .tool-status.ready { color: var(--text-primary); border-color: var(--text-primary); }
-        .tool-status.setup { color: var(--text-muted); border-color: var(--border-color); }
         
         .tool-action { 
             width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border-highlight); 
@@ -279,60 +298,7 @@
         </div>
     </section>
 
-    <section class="backend-settings" id="backendSettings" hidden>
-        <div class="settings-head">
-            <div>
-                <div class="settings-title">INTELBYTE BACKEND</div>
-                <div class="settings-sub">Sherlock, Shodan y Nmap se ejecutan desde este panel mediante Intelbyte. Las claves secretas permanecen en el servidor.</div>
-            </div>
-            <button class="ext-btn" type="button" onclick="toggleBackendSettings()">CERRAR</button>
-        </div>
-        <div class="settings-grid">
-            <label>URL base del backend
-                <input id="backendUrl" class="settings-input" type="url" placeholder="https://intelbyte-backend.onrender.com">
-            </label>
-            <label>Ruta Sherlock
-                <input id="sherlockPath" class="settings-input" value="/api/sherlock">
-            </label>
-            <label>Ruta Shodan
-                <input id="shodanPath" class="settings-input" value="/api/shodan">
-            </label>
-            <label>Ruta Nmap
-                <input id="nmapPath" class="settings-input" value="/api/nmap">
-            </label>
-            <label>Ruta Subdominios (no usada)
-                <input id="subdomainsPath" class="settings-input" value="/api/subdomains">
-            </label>
-        </div>
-        <div class="settings-actions">
-            <button class="ext-btn" type="button" onclick="saveBackendSettings()">GUARDAR CONFIGURACIÓN</button>
-            <button class="ext-btn" type="button" onclick="testBackend()">PROBAR CONEXIÓN</button>
-            <span id="backendStatus" class="backend-status">BACKEND NO CONFIGURADO</span>
-        </div>
-    </section>
-
-    <!-- OSINT TOOLKIT REDISEÑADO -->
-    <section class="tool-library" id="toolLibrary">
-        <div class="library-head">
-            <div>
-                <div class="library-title">OSINT TOOLKIT // CATÁLOGO INTEGRADO</div>
-                <p class="library-desc">Módulos de investigación pasiva, verificación y análisis. Las herramientas están integradas en el flujo de CVKLTOOL. Los conectores que requieren API externa se marcan, pero la lógica de pivoteo y análisis ya está operativa en el panel.</p>
-            </div>
-        </div>
-        <div class="library-controls">
-            <input class="library-search" id="toolSearch" type="search" placeholder="Buscar herramienta o función..." oninput="renderToolLibrary()" aria-label="Buscar herramienta">
-            <select class="library-filter" id="toolCategory" onchange="renderToolLibrary()" aria-label="Filtrar categoría">
-                <option value="all">Todas las categorías</option>
-                <option>Usuarios</option><option>Identidad</option><option>Dominios</option>
-                <option>Correo</option><option>Reconocimiento</option><option>Metadatos</option>
-                <option>Geolocalización</option><option>Redes sociales</option><option>Inteligencia de amenazas</option>
-                <option>GEOINT</option>
-            </select>
-        </div>
-        <div class="tool-grid" id="toolGrid" aria-live="polite"></div>
-        <p class="library-note">NOTA: disponibilidad real depende de las APIs, permisos, límites y componentes instalados. No se consultan bases privadas ni se garantiza la existencia de cuentas o datos.</p>
-    </section>
-
+    <!-- WORKSPACE MOVIDO AQUÍ ARRIBA -->
     <main class="workspace">
         <div class="panel-left">
             <div class="panel-header">
@@ -364,6 +330,60 @@
             </div>
         </div>
     </main>
+
+    <!-- OSINT TOOLKIT AHORA ESTÁ DEBAJO DEL WORKSPACE -->
+    <section class="tool-library" id="toolLibrary">
+        <div class="library-head">
+            <div>
+                <div class="library-title">OSINT TOOLKIT // CATÁLOGO INTEGRADO</div>
+                <p class="library-desc">Módulos de investigación pasiva, verificación y análisis. Las herramientas están integradas en el flujo de CVKLTOOL. Los conectores que requieren API externa se marcan, pero la lógica de pivoteo y análisis ya está operativa en el panel.</p>
+            </div>
+        </div>
+        <div class="library-controls">
+            <input class="library-search" id="toolSearch" type="search" placeholder="Buscar herramienta o función..." oninput="renderToolLibrary()" aria-label="Buscar herramienta">
+            <select class="library-filter" id="toolCategory" onchange="renderToolLibrary()" aria-label="Filtrar categoría">
+                <option value="all">Todas las categorías</option>
+                <option>Usuarios</option><option>Identidad</option><option>Dominios</option>
+                <option>Correo</option><option>Reconocimiento</option><option>Metadatos</option>
+                <option>Geolocalización</option><option>Redes sociales</option><option>Inteligencia de amenazas</option>
+                <option>GEOINT</option>
+            </select>
+        </div>
+        <div class="tool-grid" id="toolGrid" aria-live="polite"></div>
+        <p class="library-note">NOTA: disponibilidad real depende de las APIs, permisos, límites y componentes instalados. No se consultan bases privadas ni se garantiza la existencia de cuentas o datos.</p>
+    </section>
+
+    <section class="backend-settings" id="backendSettings" hidden>
+        <div class="settings-head">
+            <div>
+                <div class="settings-title">INTELBYTE BACKEND</div>
+                <div class="settings-sub">Sherlock, Shodan y Nmap se ejecutan desde este panel mediante Intelbyte. Las claves secretas permanecen en el servidor.</div>
+            </div>
+            <button class="ext-btn" type="button" onclick="toggleBackendSettings()">CERRAR</button>
+        </div>
+        <div class="settings-grid">
+            <label>URL base del backend
+                <input id="backendUrl" class="settings-input" type="url" placeholder="https://intelbyte-backend.onrender.com">
+            </label>
+            <label>Ruta Sherlock
+                <input id="sherlockPath" class="settings-input" value="/api/sherlock">
+            </label>
+            <label>Ruta Shodan
+                <input id="shodanPath" class="settings-input" value="/api/shodan">
+            </label>
+            <label>Ruta Nmap
+                <input id="nmapPath" class="settings-input" value="/api/nmap">
+            </label>
+            <label>Ruta Subdominios (no usada)
+                <input id="subdomainsPath" class="settings-input" value="/api/subdomains">
+            </label>
+        </div>
+        <div class="settings-actions">
+            <button class="ext-btn" type="button" onclick="saveBackendSettings()">GUARDAR CONFIGURACIÓN</button>
+            <button class="ext-btn" type="button" onclick="testBackend()">PROBAR CONEXIÓN</button>
+            <span id="backendStatus" class="backend-status">BACKEND NO CONFIGURADO</span>
+        </div>
+    </section>
 
     <div class="sidekick-badge">
         <img src="https://res.cloudinary.com/xygkotjj/image/upload/f_auto,q_auto/Mrlsrpmeme.png" 
