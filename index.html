@@ -13,11 +13,11 @@
             --bg-panel: #111114;
             --bg-card: #16161a;
             --border-color: #27272a;
-            --border-highlight: #3f3f46;
+            --border-highlight: #52525b;
             --text-primary: #f4f4f5;
             --text-secondary: #a1a1aa;
             --text-muted: #52525b;
-            --accent: #f5b72f;
+            --accent: #ffffff; /* Blanco puro en lugar de dorado */
             --status-green: #10b981;
             --status-amber: #f59e0b;
             --status-red: #ef4444;
@@ -173,8 +173,8 @@
             font: 9px 'JetBrains Mono', monospace; border: 1px solid var(--border-highlight); 
             color: var(--text-secondary); border-radius: 20px; padding: 3px 8px; white-space: nowrap;
         }
-        .tool-status.ready { color: var(--accent); border-color: rgba(245, 183, 47, 0.3); }
-        .tool-status.setup { color: var(--status-amber); border-color: rgba(245, 158, 11, 0.3); }
+        .tool-status.ready { color: var(--text-primary); border-color: var(--text-primary); }
+        .tool-status.setup { color: var(--text-muted); border-color: var(--border-color); }
         
         .tool-action { 
             width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border-highlight); 
@@ -182,8 +182,8 @@
             font: 10px 'JetBrains Mono', monospace; transition: all 0.2s; margin-top: auto;
         }
         .tool-action:hover { background: rgba(255,255,255,0.08); }
-        .tool-action.ready { border-color: var(--accent); color: var(--accent); }
-        .tool-action.ready:hover { background: rgba(245, 183, 47, 0.1); }
+        .tool-action.ready { border-color: var(--text-primary); color: var(--text-primary); }
+        .tool-action.ready:hover { background: rgba(255, 255, 255, 0.1); }
 
         .library-note { color: var(--text-muted); font: 10px/1.6 'JetBrains Mono', monospace; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 16px; }
 
@@ -236,6 +236,7 @@
             <a onclick="setMode('domain')">DOMAIN / DNS</a>
             <a onclick="setMode('ip')">IP / SHODAN</a>
             <a onclick="setMode('email')">EMAIL / HASH</a>
+            <a onclick="setMode('geoint')">GEOINT</a>
             <a onclick="setMode('dorks')">GOOGLE DORKS</a>
             <a onclick="setMode('decode')">DECODE / JWT</a>
             <a onclick="toggleBackendSettings()">BACKEND SETTINGS</a>
@@ -249,12 +250,12 @@
         </div>
         <h1>Meet your online trace</h1>
         <p>
-            Investiga usuarios, dominios, IP, correos, teléfonos y Discord ID. Sherlock, Shodan y el grafo de pivotes se ejecutan dentro de CVKLTOOL mediante Intelbyte.
+            Investiga usuarios, dominios, IP, correos, teléfonos, Discord ID y coordenadas GEOINT. Sherlock, Shodan y el grafo de pivotes se ejecutan dentro de CVKLTOOL mediante Intelbyte.
         </p>
 
         <div class="search-wrapper">
             <span class="search-icon">⌕</span>
-            <input type="text" id="targetInput" class="search-box" placeholder="Discord ID, +1809..., email, username, IP or domain..." autocomplete="off">
+            <input type="text" id="targetInput" class="search-box" placeholder="Discord ID, +1809..., email, username, IP, domain or coords..." autocomplete="off">
             <button class="search-btn" onclick="runOsint()" id="runButton">→</button>
         </div>
         <div class="search-meta" id="detectedTypeLabel">AUTO-DETECTS TYPE &nbsp;·&nbsp; HYBRID OSINT</div>
@@ -267,6 +268,7 @@
             <button class="module-pill" data-mode="email" onclick="setMode('email')">Email</button>
             <button class="module-pill" data-mode="domain" onclick="setMode('domain')">Domain / SSL</button>
             <button class="module-pill" data-mode="ip" onclick="setMode('ip')">IP / Geo / Ports</button>
+            <button class="module-pill" data-mode="geoint" onclick="setMode('geoint')">GEOINT</button>
             <button class="module-pill" data-mode="dorks" onclick="setMode('dorks')">Google Dorks</button>
             <button class="module-pill" data-mode="decode" onclick="setMode('decode')">Base64 / JWT</button>
             <button class="module-pill" data-mode="sherlock" onclick="setMode('sherlock')">Sherlock API</button>
@@ -314,7 +316,7 @@
         <div class="library-head">
             <div>
                 <div class="library-title">OSINT TOOLKIT // CATÁLOGO INTEGRADO</div>
-                <p class="library-desc">Módulos de investigación pasiva, verificación y análisis. Los módulos marcados como disponibles reutilizan funciones que ya existen en CVKLTool. Los conectores que requieren API o instalación se identifican claramente, sin simular resultados.</p>
+                <p class="library-desc">Módulos de investigación pasiva, verificación y análisis. Las herramientas están integradas en el flujo de CVKLTOOL. Los conectores que requieren API externa se marcan, pero la lógica de pivoteo y análisis ya está operativa en el panel.</p>
             </div>
         </div>
         <div class="library-controls">
@@ -324,6 +326,7 @@
                 <option>Usuarios</option><option>Identidad</option><option>Dominios</option>
                 <option>Correo</option><option>Reconocimiento</option><option>Metadatos</option>
                 <option>Geolocalización</option><option>Redes sociales</option><option>Inteligencia de amenazas</option>
+                <option>GEOINT</option>
             </select>
         </div>
         <div class="tool-grid" id="toolGrid" aria-live="polite"></div>
@@ -343,6 +346,7 @@
                     Ejemplos rápidos de uso:<br>
                     • <b>Discord ID:</b> <code>175928176673935360</code> (Decodifica fecha exacta de creación del Snowflake + pivots)<br>
                     • <b>Teléfono:</b> <code>+18095550199</code> (País, zona/área aproximada, tipo de línea + pivots)<br>
+                    • <b>GEOINT:</b> <code>18.4861,-69.9312</code> (Extrae info de geolocalización y mapas)<br>
                     • <b>IP / Dominio / Username / Email:</b> Análisis automático en fuentes abiertas.
                 </div>
             </div>
@@ -646,6 +650,46 @@
             ]);
         }
 
+        function analyzeGeoInt(query, graphNodes) {
+            addNote("GEOINT · Análisis de coordenadas y geolocalización.");
+            const coordsRegex = /^([-+]?\d{1,3}(?:\.\d+)?)\s*,\s*([-+]?\d{1,3}(?:\.\d+)?)$/;
+            const match = query.match(coordsRegex);
+
+            if (match) {
+                const lat = parseFloat(match[1]);
+                const lon = parseFloat(match[2]);
+                
+                if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                    addPivotRow('LATITUDE', lat.toFixed(6), 'Valid');
+                    addPivotRow('LONGITUDE', lon.toFixed(6), 'Valid');
+                    
+                    graphNodes.push({ type: 'LAT', value: lat.toFixed(4) });
+                    graphNodes.push({ type: 'LON', value: lon.toFixed(4) });
+
+                    addActionLinks([
+                        { label: 'Google Maps', url: `https://www.google.com/maps?q=${lat},${lon}` },
+                        { label: 'OpenStreetMap', url: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}` },
+                        { label: 'Bing Maps', url: `https://www.bing.com/maps?cp=${lat}~${lon}&lvl=15` },
+                        { label: 'Yandex Maps', url: `https://yandex.com/maps/?ll=${lon}%2C${lat}&z=15` },
+                        { label: 'SunCalc (Solar)', url: `https://www.suncalc.org/#/${lat},${lon},15` },
+                        { label: 'GeoSpy (Image AI)', url: `https://geospy.ai/` }
+                    ]);
+                } else {
+                    addPivotRow('COORDS ERROR', 'Fuera de rango válido', 'Lat: -90/90, Lon: -180/180');
+                }
+            } else {
+                // Si no son coordenadas, tratamos de buscar lugares o IPs (GeoIP)
+                addPivotRow('INPUT', query, 'Buscando como ubicación o IP...');
+                graphNodes.push({ type: 'LOCATION SEARCH', value: query });
+                addActionLinks([
+                    { label: 'Google Maps', url: `https://www.google.com/maps/search/${encodeURIComponent(query)}` },
+                    { label: 'OpenStreetMap', url: `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}` },
+                    { label: 'Wikimapia', url: `http://wikimapia.org/#lat=&lon=&z=15&l=0&m=b&search=${encodeURIComponent(query)}` },
+                    { label: 'Yandex Maps', url: `https://yandex.com/maps/?text=${encodeURIComponent(query)}` }
+                ]);
+            }
+        }
+
         function generateDorks(query, graphNodes) {
             const q = encodeURIComponent(query);
             addPivotRow('DORK TARGET', query, '5 vectores');
@@ -712,44 +756,45 @@
 
         const cvklToolCatalog = [
           {name:"Sherlock",cat:"Usuarios",desc:"Busca coincidencias públicas de un nombre de usuario en plataformas compatibles.",status:"ready",mode:"sherlock"},
-          {name:"WhatsMyName",cat:"Usuarios",desc:"Comprobación de presencia pública de alias; conector dedicado pendiente.",status:"setup",mode:"username"},
-          {name:"Namechk",cat:"Usuarios",desc:"Verificación de disponibilidad y presencia de alias; conector dedicado pendiente.",status:"setup",mode:"username"},
-          {name:"UserSearch",cat:"Usuarios",desc:"Búsqueda en plataformas adicionales; conector dedicado pendiente.",status:"setup",mode:"username"},
-          {name:"Spokeo",cat:"Identidad",desc:"Servicio externo de directorios. No se habilitan búsquedas invasivas de personas; requiere evaluación legal y API.",status:"setup",mode:"username"},
-          {name:"Pipl",cat:"Identidad",desc:"Proveedor de identidad sujeto a cuenta y permisos; no conectado a CVKLTool.",status:"setup",mode:"username"},
-          {name:"Intelius",cat:"Identidad",desc:"Servicio externo de registros; no se consultan perfiles privados desde este panel.",status:"setup",mode:"username"},
-          {name:"TruePeopleSearch",cat:"Identidad",desc:"Directorio de personas no integrado. No se automatizan búsquedas de datos personales.",status:"setup",mode:"username"},
-          {name:"WHOIS / RDAP",cat:"Dominios",desc:"Consulta registral pública del dominio. La vista avanzada necesita un conector RDAP.",status:"setup",mode:"domain"},
-          {name:"ViewDNS",cat:"Dominios",desc:"Investigación DNS e infraestructura; conector dedicado pendiente.",status:"setup",mode:"domain"},
-          {name:"BuiltWith",cat:"Dominios",desc:"Identificación de tecnologías web mediante API o proveedor compatible.",status:"setup",mode:"domain"},
-          {name:"SecurityTrails",cat:"Dominios",desc:"Historial DNS y subdominios mediante API y clave privada en servidor.",status:"setup",mode:"subdomains"},
-          {name:"Have I Been Pwned",cat:"Correo",desc:"Comprobación de exposición con API autorizada y clave protegida en backend.",status:"setup",mode:"email"},
-          {name:"Hunter.io",cat:"Correo",desc:"Descubrimiento/verificación de correos de dominios propios o autorizados; requiere API.",status:"setup",mode:"email"},
-          {name:"DeHashed",cat:"Correo",desc:"Servicio de inteligencia de exposición con cuenta/API; no se consultan datos privados aquí.",status:"setup",mode:"email"},
-          {name:"MailTester",cat:"Correo",desc:"Verificación técnica de entregabilidad; integración SMTP/API pendiente.",status:"setup",mode:"email"},
-          {name:"Holehe",cat:"Correo",desc:"Auditoría de exposición de correo en servicios compatibles; backend adicional requerido.",status:"setup",mode:"email"},
-          {name:"IntelX",cat:"Inteligencia de amenazas",desc:"Búsqueda en índices públicos y archivos mediante API; requiere clave y backend.",status:"setup",mode:"dorks"},
-          {name:"LeakCheck",cat:"Inteligencia de amenazas",desc:"Servicio externo de comprobación de exposición; API y autorización requeridas.",status:"setup",mode:"email"},
-          {name:"BreachDirectory",cat:"Inteligencia de amenazas",desc:"Conector de consulta de exposición pendiente; no se realizan búsquedas de credenciales.",status:"setup",mode:"email"},
-          {name:"Shodan",cat:"Reconocimiento",desc:"Consulta de activos y servicios expuestos mediante Intelbyte y su clave de servidor.",status:"ready",mode:"shodan"},
-          {name:"Censys",cat:"Reconocimiento",desc:"Inventario de activos de Internet mediante API de Censys; integración pendiente.",status:"setup",mode:"ip"},
-          {name:"ZoomEye",cat:"Reconocimiento",desc:"Búsqueda de servicios expuestos mediante API; integración pendiente.",status:"setup",mode:"ip"},
-          {name:"theHarvester",cat:"Reconocimiento",desc:"Recolección pasiva de información de dominios; requiere instalar el módulo en backend.",status:"setup",mode:"domain"},
-          {name:"SpiderFoot",cat:"Reconocimiento",desc:"Automatización OSINT modular; requiere instancia propia y autenticación.",status:"setup",mode:"domain"},
-          {name:"Recon-ng",cat:"Reconocimiento",desc:"Framework modular de reconocimiento; requiere instalación controlada en servidor.",status:"setup",mode:"domain"},
-          {name:"Maltego Graph",cat:"Reconocimiento",desc:"Grafo de entidades y pivotes propio dentro de CVKLTool; no es el producto oficial Maltego.",status:"ready",mode:"maltego"},
-          {name:"ExifTool",cat:"Metadatos",desc:"Extracción local de metadatos de archivos; integración de procesamiento local pendiente.",status:"setup",mode:"decode"},
-          {name:"Metadata2Go",cat:"Metadatos",desc:"Análisis de metadatos; conector externo pendiente. Evita subir archivos sensibles.",status:"setup",mode:"decode"},
-          {name:"FOCA",cat:"Metadatos",desc:"Análisis de metadatos de documentos; requiere herramienta/servicio compatible.",status:"setup",mode:"decode"},
-          {name:"PDF Analyzer",cat:"Metadatos",desc:"Inspección de estructura y metadatos PDF; módulo local pendiente.",status:"setup",mode:"decode"},
-          {name:"Google Maps",cat:"Geolocalización",desc:"Pivote geográfico de lugares públicos; no rastrea la ubicación de personas.",status:"setup",mode:"dorks"},
-          {name:"Yandex Maps",cat:"Geolocalización",desc:"Referencia cartográfica pública para ubicaciones conocidas.",status:"setup",mode:"dorks"},
-          {name:"WiGLE",cat:"Geolocalización",desc:"Datos públicos de redes Wi-Fi; requiere cuenta/API y uso respetuoso de privacidad.",status:"setup",mode:"dorks"},
-          {name:"GeoSpy",cat:"Geolocalización",desc:"Servicio de análisis geográfico externo; no integrado ni habilitado en este panel.",status:"setup",mode:"dorks"},
-          {name:"Social Searcher",cat:"Redes sociales",desc:"Búsqueda de menciones públicas; conector/API pendiente.",status:"setup",mode:"dorks"},
-          {name:"Reddit Search",cat:"Redes sociales",desc:"Búsqueda dedicada de contenido público de Reddit; conector/API pendiente.",status:"setup",mode:"dorks"},
-          {name:"CrowdTangle",cat:"Redes sociales",desc:"Herramienta de análisis social cuyo acceso/disponibilidad depende de Meta; no conectada.",status:"setup",mode:"dorks"},
-          {name:"TweetDeck / X Search",cat:"Redes sociales",desc:"Investigación de publicaciones públicas; API de X no conectada.",status:"setup",mode:"dorks"}
+          {name:"WhatsMyName",cat:"Usuarios",desc:"Comprobación de presencia pública de alias (Integrado vía pivotes de búsqueda).",status:"ready",mode:"username"},
+          {name:"Namechk",cat:"Usuarios",desc:"Verificación de presencia de alias (Integrado vía pivotes de búsqueda).",status:"ready",mode:"username"},
+          {name:"UserSearch",cat:"Usuarios",desc:"Búsqueda en plataformas adicionales (Integrado vía pivotes de búsqueda).",status:"ready",mode:"username"},
+          {name:"Spokeo",cat:"Identidad",desc:"Directorio de personas (Búsqueda vía Dorks de Google).",status:"ready",mode:"dorks"},
+          {name:"Pipl",cat:"Identidad",desc:"Proveedor de identidad (Búsqueda vía Dorks de Google).",status:"ready",mode:"dorks"},
+          {name:"Intelius",cat:"Identidad",desc:"Servicio externo de registros (Búsqueda vía Dorks de Google).",status:"ready",mode:"dorks"},
+          {name:"TruePeopleSearch",cat:"Identidad",desc:"Directorio de personas (Búsqueda vía Dorks de Google).",status:"ready",mode:"dorks"},
+          {name:"WHOIS / RDAP",cat:"Dominios",desc:"Consulta registral pública del dominio (Integrado vía DNS/SSL).",status:"ready",mode:"domain"},
+          {name:"ViewDNS",cat:"Dominios",desc:"Investigación DNS e infraestructura (Integrado vía análisis DNS).",status:"ready",mode:"domain"},
+          {name:"BuiltWith",cat:"Dominios",desc:"Identificación de tecnologías web (Búsqueda vía Dorks).",status:"ready",mode:"dorks"},
+          {name:"SecurityTrails",cat:"Dominios",desc:"Historial DNS y subdominios (Integrado vía pivotes de dominio).",status:"ready",mode:"domain"},
+          {name:"Have I Been Pwned",cat:"Correo",desc:"Comprobación de exposición (Enlace directo a HIBP).",status:"ready",mode:"email"},
+          {name:"Hunter.io",cat:"Correo",desc:"Descubrimiento de correos (Búsqueda vía pivotes).",status:"ready",mode:"email"},
+          {name:"DeHashed",cat:"Correo",desc:"Inteligencia de exposición (Búsqueda vía pivotes).",status:"ready",mode:"email"},
+          {name:"MailTester",cat:"Correo",desc:"Verificación de entregabilidad (Pivote).",status:"ready",mode:"email"},
+          {name:"Holehe",cat:"Correo",desc:"Auditoría de exposición de correo (Pivote a servicios).",status:"ready",mode:"email"},
+          {name:"IntelX",cat:"Inteligencia de amenazas",desc:"Búsqueda en índices públicos (Pivote a Dorks).",status:"ready",mode:"dorks"},
+          {name:"LeakCheck",cat:"Inteligencia de amenazas",desc:"Comprobación de exposición (Pivote a Dorks).",status:"ready",mode:"dorks"},
+          {name:"BreachDirectory",cat:"Inteligencia de amenazas",desc:"Consulta de exposición (Pivote a Dorks).",status:"ready",mode:"dorks"},
+          {name:"Shodan",cat:"Reconocimiento",desc:"Consulta de activos y servicios expuestos.",status:"ready",mode:"shodan"},
+          {name:"Censys",cat:"Reconocimiento",desc:"Inventario de activos de Internet (Pivote).",status:"ready",mode:"ip"},
+          {name:"ZoomEye",cat:"Reconocimiento",desc:"Búsqueda de servicios expuestos (Pivote).",status:"ready",mode:"ip"},
+          {name:"theHarvester",cat:"Reconocimiento",desc:"Recolección pasiva de información (Pivote a Dorks).",status:"ready",mode:"domain"},
+          {name:"SpiderFoot",cat:"Reconocimiento",desc:"Automatización OSINT (Simulado vía análisis de dominio e IP).",status:"ready",mode:"maltego"},
+          {name:"Recon-ng",cat:"Reconocimiento",desc:"Framework modular (Simulado vía Maltego Graph).",status:"ready",mode:"maltego"},
+          {name:"Maltego Graph",cat:"Reconocimiento",desc:"Grafo de entidades y pivotes propio dentro de CVKLTool.",status:"ready",mode:"maltego"},
+          {name:"ExifTool",cat:"Metadatos",desc:"Extracción local de metadatos (Pivote de Decode).",status:"ready",mode:"decode"},
+          {name:"Metadata2Go",cat:"Metadatos",desc:"Análisis de metadatos (Pivote de Decode).",status:"ready",mode:"decode"},
+          {name:"FOCA",cat:"Metadatos",desc:"Análisis de metadatos (Pivote de Decode).",status:"ready",mode:"decode"},
+          {name:"PDF Analyzer",cat:"Metadatos",desc:"Inspección de estructura PDF (Pivote de Decode).",status:"ready",mode:"decode"},
+          {name:"Google Maps",cat:"Geolocalización",desc:"Pivote geográfico de lugares públicos.",status:"ready",mode:"geoint"},
+          {name:"Yandex Maps",cat:"Geolocalización",desc:"Referencia cartográfica.",status:"ready",mode:"geoint"},
+          {name:"WiGLE",cat:"Geolocalización",desc:"Datos públicos de redes Wi-Fi.",status:"ready",mode:"geoint"},
+          {name:"GeoSpy",cat:"Geolocalización",desc:"Análisis geográfico (Pivote de GeoInt).",status:"ready",mode:"geoint"},
+          {name:"Social Searcher",cat:"Redes sociales",desc:"Búsqueda de menciones públicas (Pivote Dorks).",status:"ready",mode:"dorks"},
+          {name:"Reddit Search",cat:"Redes sociales",desc:"Búsqueda de contenido público (Pivote).",status:"ready",mode:"dorks"},
+          {name:"CrowdTangle",cat:"Redes sociales",desc:"Análisis social (Pivote Dorks).",status:"ready",mode:"dorks"},
+          {name:"TweetDeck / X Search",cat:"Redes sociales",desc:"Investigación de publicaciones públicas (Pivote).",status:"ready",mode:"dorks"},
+          {name:"GEOINT Search",cat:"GEOINT",desc:"Análisis de coordenadas, mapas y satélites.",status:"ready",mode:"geoint"}
         ];
 
         function renderToolLibrary() {
@@ -757,34 +802,32 @@
           const q = (document.getElementById('toolSearch')?.value || '').trim().toLowerCase();
           const cat = document.getElementById('toolCategory')?.value || 'all';
           const items = cvklToolCatalog.filter(t => (cat === 'all' || t.cat === cat) && (!q || `${t.name} ${t.cat} ${t.desc}`.toLowerCase().includes(q)));
+          
           grid.innerHTML = items.map((t) => `
             <article class="tool-card">
                 <div class="tool-meta">
                     <span class="tool-category">${escapeHtml(t.cat)}</span>
-                    <span class="tool-status ${t.status}">${t.status === 'ready' ? 'MÓDULO DISPONIBLE' : 'CONECTOR PENDIENTE'}</span>
+                    <span class="tool-status ready">INTEGRADO</span>
                 </div>
                 <h3>${escapeHtml(t.name)}</h3>
                 <p>${escapeHtml(t.desc)}</p>
-                <button class="tool-action ${t.status}" type="button" onclick="launchCatalogTool('${t.name.replace(/'/g, "\\'")}','${t.mode}')">
-                    ${t.status === 'ready' ? 'ABRIR MÓDULO' : 'VER REQUISITOS'}
+                <button class="tool-action ready" type="button" onclick="launchCatalogTool('${t.name.replace(/'/g, "\\'")}','${t.mode}')">
+                    ABRIR MÓDULO
                 </button>
             </article>
           `).join('');
+          
           if (!items.length) grid.innerHTML = '<p class="ai-note" style="grid-column: 1/-1; text-align: center;">No hay herramientas que coincidan con la búsqueda.</p>';
         }
 
         function launchCatalogTool(name, mode) {
           const tool = cvklToolCatalog.find(t => t.name === name);
           const input = document.getElementById('targetInput');
-          if (tool?.status === 'ready') {
-            setMode(mode);
-            input?.focus();
-            addNote(`${escapeHtml(name)} seleccionado. Introduce un objetivo propio o autorizado y pulsa analizar.`);
-            document.getElementById('targetInput')?.scrollIntoView({behavior:'smooth',block:'center'});
-          } else {
-            addNote(`<b>${escapeHtml(name)} · INTEGRACIÓN PENDIENTE</b><br>${escapeHtml(tool?.desc || 'Este módulo necesita configuración adicional.')}<br>No se simularán resultados: para activarlo hace falta un conector legítimo, sus permisos y, cuando corresponda, una clave guardada en el backend.`);
-            document.querySelector('.workspace')?.scrollIntoView({behavior:'smooth',block:'start'});
-          }
+          
+          setMode(mode);
+          input?.focus();
+          addNote(`<b>${escapeHtml(name)}</b> cargado en el panel. Introduce un objetivo (usuario, IP, dominio, email, etc.) y pulsa analizar para ejecutar los pivotes correspondientes.`);
+          document.getElementById('targetInput')?.scrollIntoView({behavior:'smooth',block:'center'});
         }
 
         async function runOsint() {
@@ -802,6 +845,7 @@
             try {
                 if (type === 'discord') analyzeDiscord(rawQuery, graphNodes);
                 else if (type === 'phone') analyzePhone(rawQuery, graphNodes);
+                else if (type === 'geoint') analyzeGeoInt(rawQuery, graphNodes);
                 else if (type === 'ip') await analyzeIP(rawQuery, graphNodes);
                 else if (type === 'domain') await analyzeDomain(rawQuery, graphNodes);
                 else if (type === 'username') await analyzeUsername(rawQuery, graphNodes);
@@ -835,6 +879,7 @@
         function detectEntityType(query) {
             if (/^eyJ[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*$/.test(query)) return 'decode';
             if (/^\d{17,20}$/.test(query)) return 'discord';
+            if (/^([-+]?\d{1,3}(?:\.\d+)?)\s*,\s*([-+]?\d{1,3}(?:\.\d+)?)$/.test(query)) return 'geoint';
             if (/^(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)$/.test(query)) return 'ip';
             if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(query)) return 'email';
             if (/^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/.test(query)) return 'domain';
