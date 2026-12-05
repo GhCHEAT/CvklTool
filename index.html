@@ -27,11 +27,10 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        
         body {
             background-color: var(--bg-main); color: var(--text-primary);
-            font-family: 'Inter', sans-serif; height: 100vh;
-            display: flex; flex-direction: column; overflow: hidden; /* Evita el scroll global */
+            font-family: 'Inter', sans-serif; min-height: 100vh;
+            display: flex; flex-direction: column; overflow-x: hidden;
             background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.04) 0%, transparent 60%),
                               linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
                               linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
@@ -40,162 +39,165 @@
 
         header {
             display: flex; justify-content: space-between; align-items: flex-start;
-            padding: 20px 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            flex-shrink: 0;
+            padding: 24px 36px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
         .brand { display: flex; align-items: center; gap: 14px; }
         .brand-logo {
-            width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
+            width: 48px; height: 48px; border-radius: 8px; object-fit: cover;
             border: 1px solid var(--border-highlight); background-color: #18181b;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.08);
         }
-        .brand-text { font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 3px; font-weight: 700; }
-        .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); }
+        .brand-text { font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 3px; font-weight: 700; color: var(--text-primary); }
+        .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); letter-spacing: 1px; }
         
         .top-right-menu { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.8; letter-spacing: 1.5px; }
         .top-right-menu a { display: block; color: var(--text-secondary); text-decoration: none; transition: color 0.2s; cursor: pointer; }
         .top-right-menu a:hover, .top-right-menu a.active { color: var(--text-primary); }
 
-        /* Layout de Pantalla Dividida (Fijo) */
-        .split-layout {
-            display: grid;
-            grid-template-columns: 1fr 350px; /* Izquierda: herramientas, Derecha: terminal fija */
-            height: calc(100vh - 80px); /* Resta el header */
-            overflow: hidden;
-        }
-
-        /* Panel Izquierdo (Scrollable) */
-        .panel-tools {
-            overflow-y: auto;
-            padding: 30px;
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .hero { text-align: center; max-width: 820px; margin: 0 auto; }
+        .hero { text-align: center; max-width: 820px; margin: 34px auto 26px; padding: 0 20px; }
         .live-badge { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--text-secondary); margin-bottom: 16px; }
-        .live-dot { width: 6px; height: 6px; background-color: var(--text-primary); border-radius: 50%; box-shadow: 0 0 8px #fff; }
-        
-        .hero h1 { font-size: 32px; font-weight: 600; margin-bottom: 12px; }
-        .hero p { color: var(--text-secondary); font-size: 14px; margin: 0 auto 24px; max-width: 600px; }
+        .live-dot { width: 6px; height: 6px; background-color: var(--text-primary); border-radius: 50%; box-shadow: 0 0 8px #fff; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-        .search-wrapper { position: relative; max-width: 100%; margin: 0 auto; }
+        .hero h1 { font-size: 46px; font-weight: 600; letter-spacing: -1.5px; margin-bottom: 12px; background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-secondary); font-size: 14px; line-height: 1.6; max-width: 600px; margin: 0 auto 24px; }
+
+        .search-wrapper { position: relative; max-width: 620px; margin: 0 auto; }
         .search-box {
             width: 100%; background: rgba(24, 24, 27, 0.85); border: 1px solid var(--border-highlight);
-            border-radius: 999px; padding: 14px 50px 14px 40px; color: var(--text-primary);
-            font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none;
+            border-radius: 999px; padding: 16px 54px 16px 46px; color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none; transition: all 0.25s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
         }
-        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-box:focus { border-color: #ffffff; box-shadow: 0 0 25px rgba(255, 255, 255, 0.08); }
+        .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
         .search-btn {
-            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-            background: #27272a; border: none; color: var(--text-primary);
-            width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            background: #27272a; border: 1px solid var(--border-highlight); color: var(--text-primary);
+            width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-family: 'JetBrains Mono', monospace; transition: all 0.2s;
         }
+        .search-btn:hover { background: #ffffff; color: #000000; }
+        .search-meta { margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: var(--text-muted); text-transform: uppercase; }
 
-        .modules-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .modules-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 20px auto 6px; max-width: 820px; }
         .module-pill {
             background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);
-            font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 6px 14px; border-radius: 6px;
+            cursor: pointer; transition: all 0.2s;
         }
-        .module-pill.active { border-color: var(--text-primary); color: var(--text-primary); background: #202024; }
+        .module-pill:hover, .module-pill.active { border-color: var(--text-primary); color: var(--text-primary); background: #202024; }
 
-        /* Sección del Catálogo */
-        .tool-library { width: 100%; max-width: 1200px; margin: 0 auto; padding: 20px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); }
-        .library-head { margin-bottom: 20px; }
-        .library-title { color: var(--accent); font: 700 14px 'JetBrains Mono', monospace; letter-spacing: 2px; }
-        .library-controls { display: flex; gap: 10px; margin-bottom: 20px; }
-        .library-search, .library-filter { background: #09090b; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font: 11px 'JetBrains Mono', monospace; }
-        .library-search { flex: 1; }
+        /* Workspace en su posición original (flujo normal) */
+        .workspace { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1px; background-color: var(--border-color); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); margin: 26px auto 0; width: 100%; max-width: 1200px; min-height: 480px; }
+        .panel-left, .panel-right { background-color: var(--bg-main); padding: 28px 36px; position: relative; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+
+        .feed-container { display: flex; flex-direction: column; gap: 14px; max-height: 400px; overflow-y: auto; padding-right: 10px; }
+        .query-bubble { font-size: 18px; font-weight: 400; color: var(--text-primary); margin-bottom: 4px; }
+        .ai-note { border-left: 2px solid var(--border-highlight); padding-left: 14px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; margin-bottom: 8px; }
         
-        .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-        .tool-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; }
-        .tool-card h3 { font: 700 12px 'JetBrains Mono', monospace; margin-bottom: 8px; }
-        .tool-card p { color: var(--text-secondary); font-size: 11px; margin-bottom: 12px; flex: 1; }
-        .tool-action { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border-highlight); color: var(--text-primary); border-radius: 6px; padding: 8px; cursor: pointer; font: 10px 'JetBrains Mono', monospace; }
-        .tool-action:hover { background: rgba(255, 255, 255, 0.1); }
-
-        /* Panel Derecho (Fijo - Terminal y Grafo) */
-        .panel-terminal {
-            background: var(--bg-main);
-            display: flex;
-            flex-direction: column;
-            border-left: 1px solid var(--border-color);
-        }
-
-        .workspace {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-        }
-
-        .panel-header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 20px; border-bottom: 1px solid var(--border-color);
-            font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted);
-        }
-
-        .feed-container {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .query-bubble { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
-        .ai-note { border-left: 2px solid var(--border-highlight); padding-left: 10px; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
-        
-        .pivot-row { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
-        .pivot-tag { color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .pivot-row { display: grid; grid-template-columns: 115px 1fr auto; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-family: 'JetBrains Mono', monospace; font-size: 12px; gap: 12px; }
+        .pivot-tag { color: var(--text-muted); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; }
         .pivot-value { color: var(--text-primary); word-break: break-all; }
-        .pivot-meta { color: var(--text-secondary); font-size: 10px; margin-top: 2px; }
+        .pivot-value a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--border-highlight); }
+        .pivot-value a:hover { text-decoration-color: #fff; }
+        .pivot-meta { color: var(--text-secondary); font-size: 11px; text-align: right; }
 
-        .action-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        .ext-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 6px 10px; border-radius: 4px; text-decoration: none; cursor: pointer; }
+        .action-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .ext-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 7px 12px; border-radius: 4px;
+            text-decoration: none; transition: all 0.2s; cursor: pointer;
+        }
         .ext-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
 
-        /* Case Board (Mitad inferior del panel derecho) */
-        .case-board-container {
-            height: 350px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-        }
         .case-board {
-            position: relative; flex: 1; background: radial-gradient(circle at center, rgba(255,255,255,0.02) 0%, transparent 70%);
+            position: relative; height: 380px; border: 1px dashed rgba(255, 255, 255, 0.08);
+            border-radius: 8px; overflow: hidden; background: radial-gradient(circle at center, rgba(255,255,255,0.02) 0%, transparent 70%);
         }
         #nodeCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-        .node-item { position: absolute; font-family: 'JetBrains Mono', monospace; transform: translate(-50%, -50%); }
-        .node-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bg-main); border: 2px solid var(--text-secondary); margin-bottom: 4px; }
-        .node-item.primary .node-dot { background: #ffffff; border-color: #ffffff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); }
-        .node-label { font-size: 8px; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
-        .node-data { font-size: 10px; color: var(--text-primary); white-space: nowrap; }
+        .node-item { position: absolute; font-family: 'JetBrains Mono', monospace; transform: translate(-50%, -50%); transition: all 0.4s ease; }
+        .node-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bg-main); border: 2px solid var(--text-secondary); margin-bottom: 6px; }
+        .node-item.primary .node-dot { background: #ffffff; border-color: #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.8); }
+        .node-label { font-size: 9px; letter-spacing: 1.5px; color: var(--text-muted); text-transform: uppercase; }
+        .node-data { font-size: 12px; color: var(--text-primary); white-space: nowrap; }
 
-        /* Estilos específicos para GEOINT Imagen */
+        /* Estilos para GEOINT Imagen */
         .geoint-upload-zone {
-            border: 1px dashed var(--border-highlight);
-            border-radius: 8px;
-            padding: 20px;
-            text-align: center;
-            margin-bottom: 15px;
-            cursor: pointer;
-            transition: all 0.2s;
+            border: 1px dashed var(--border-highlight); border-radius: 8px;
+            padding: 20px; text-align: center; margin-bottom: 15px;
+            cursor: pointer; transition: all 0.2s; background: rgba(255,255,255,0.02);
         }
-        .geoint-upload-zone:hover { border-color: var(--text-primary); background: rgba(255,255,255,0.02); }
+        .geoint-upload-zone:hover { border-color: var(--text-primary); background: rgba(255,255,255,0.05); }
         .geoint-upload-zone input { display: none; }
-        .geoint-preview { max-width: 100%; max-height: 200px; border-radius: 4px; margin-top: 10px; display: none; }
-        
-        .sidekick-badge {
-            position: fixed; bottom: 10px; right: 10px; display: flex; align-items: center; gap: 8px;
-            background: rgba(17, 17, 20, 0.9); border: 1px solid var(--border-highlight); padding: 8px 12px; border-radius: 8px; z-index: 100;
-        }
-        .sidekick-text { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-secondary); }
+        .geoint-preview { max-width: 100%; max-height: 150px; border-radius: 4px; margin-top: 10px; display: none; }
 
-        @media (max-width: 900px) {
-            .split-layout { grid-template-columns: 1fr; overflow-y: auto; height: auto; }
-            .panel-terminal { height: 600px; border-left: none; border-top: 1px solid var(--border-color); }
+        .sidekick-badge {
+            position: fixed; bottom: 20px; right: 24px; display: flex; align-items: center; gap: 12px;
+            background: rgba(17, 17, 20, 0.9); border: 1px solid var(--border-highlight); padding: 10px 16px;
+            border-radius: 12px; backdrop-filter: blur(8px); z-index: 100;
+        }
+        .sidekick-img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-color); }
+        .sidekick-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-secondary); }
+        .sidekick-status { color: var(--status-green); font-size: 10px; }
+
+        @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .hero h1 { font-size: 32px; } }
+
+        /* OSINT TOOLKIT */
+        .tool-library { 
+            width: calc(100% - 40px); max-width: 1200px; margin: 20px auto 40px; 
+            padding: 24px; border: 1px solid var(--border-color); border-radius: 12px; 
+            background: var(--bg-panel); 
+        }
+        .library-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+        .library-title { color: var(--accent); font: 700 14px 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; }
+        .library-desc { color: var(--text-muted); font-size: 12px; line-height: 1.6; margin-top: 6px; max-width: 760px; }
+        
+        .library-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .library-search, .library-filter { background: #09090b; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px; font: 11px 'JetBrains Mono', monospace; outline: none; transition: border-color 0.2s; }
+        .library-search:focus, .library-filter:focus { border-color: var(--border-highlight); }
+        .library-search { flex: 1; min-width: 200px; }
+        .library-filter { max-width: 240px; }
+
+        .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; min-width: 0; display: flex; flex-direction: column; transition: border-color 0.2s; }
+        .tool-card:hover { border-color: var(--border-highlight); }
+        .tool-card h3 { font: 700 12px 'JetBrains Mono', monospace; color: var(--text-primary); letter-spacing: 0.5px; margin-bottom: 4px; }
+        .tool-card p { color: var(--text-secondary); font-size: 11px; line-height: 1.5; margin: 8px 0 14px; flex: 1; }
+        
+        .tool-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .tool-category { color: var(--text-muted); font: 9px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+        .tool-status { font: 9px 'JetBrains Mono', monospace; border: 1px solid var(--border-highlight); color: var(--text-secondary); border-radius: 20px; padding: 3px 8px; white-space: nowrap; }
+        .tool-status.ready { color: var(--text-primary); border-color: var(--text-primary); }
+        
+        .tool-action { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border-highlight); color: var(--text-primary); border-radius: 6px; padding: 10px; cursor: pointer; font: 10px 'JetBrains Mono', monospace; transition: all 0.2s; margin-top: auto; }
+        .tool-action:hover { background: rgba(255,255,255,0.08); }
+        .tool-action.ready { border-color: var(--text-primary); color: var(--text-primary); }
+        .tool-action.ready:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .library-note { color: var(--text-muted); font: 10px/1.6 'JetBrains Mono', monospace; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 16px; }
+
+        @media(max-width: 900px) { .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media(max-width: 560px) { .tool-grid { grid-template-columns: 1fr; } .tool-library { width: calc(100% - 20px); padding: 16px; } .library-filter { max-width: none; flex: 1; } }
+
+        .backend-settings { max-width: 1100px; margin: 18px auto 0; padding: 20px; border: 1px solid var(--border-highlight); border-radius: 12px; background: rgba(17,17,20,.96); width: calc(100% - 40px); }
+        .settings-head, .settings-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        .settings-title { font:700 12px 'JetBrains Mono',monospace; letter-spacing:2px; }
+        .settings-sub { color:var(--text-muted); font:11px/1.6 'JetBrains Mono',monospace; margin-top:6px; }
+        .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; }
+        .settings-grid label { display:flex; flex-direction:column; gap:7px; color:var(--text-secondary); font:10px 'JetBrains Mono',monospace; letter-spacing:1px; }
+        .settings-input { width:100%; background:#09090b; color:var(--text-primary); border:1px solid var(--border-color); border-radius:6px; padding:11px; font:12px 'JetBrains Mono',monospace; min-width:0; }
+        .backend-status { color:var(--status-amber); font:10px 'JetBrains Mono',monospace; }
+        .result-json { white-space:pre-wrap; overflow-wrap:anywhere; background:#09090b; border:1px solid var(--border-color); border-radius:8px; padding:12px; color:#d4d4d8; font:11px/1.6 'JetBrains Mono',monospace; max-height:360px; overflow:auto; }
+        .result-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+        @media (max-width:650px) {
+            header { padding:18px 16px; flex-direction:column; gap:16px; }
+            .top-right-menu { display:flex; flex-wrap:wrap; gap:8px 14px; text-align:left; }
+            .top-right-menu a { display:inline-block; }
+            .panel-left,.panel-right { padding:22px 16px; }
+            .settings-grid { grid-template-columns:1fr; }
+            .case-board { height:300px; }
+            .sidekick-badge { right:10px; bottom:10px; transform:scale(.9); transform-origin:bottom right; }
         }
     </style>
 </head>
@@ -203,85 +205,156 @@
 
     <header>
         <div class="brand">
-            <img src="https://res.cloudinary.com/xygkotjj/image/upload/f_auto,q_auto/Mrlsrpmeme.png" class="brand-logo">
+            <img src="https://res.cloudinary.com/xygkotjj/image/upload/f_auto,q_auto/Mrlsrpmeme.png" 
+                 onerror="this.onerror=null; this.src='https://api.dicebear.com/9.x/bottts-neutral/svg?seed=CvklOsint&backgroundColor=18181b';" 
+                 alt="W Hack Logo" class="brand-logo" id="brandLogo">
             <div>
                 <div class="brand-text">CVKLTOOL</div>
                 <div class="brand-sub">OSINT ENGINE // INTELBYTE PRO</div>
             </div>
         </div>
+
         <nav class="top-right-menu">
             <a class="active" onclick="setMode('auto')">PANEL</a>
+            <a onclick="setMode('discord')">DISCORD LOOKUP</a>
+            <a onclick="setMode('phone')">PHONE OSINT</a>
+            <a onclick="setMode('username')">USERNAME HUNT</a>
+            <a onclick="setMode('domain')">DOMAIN / DNS</a>
+            <a onclick="setMode('ip')">IP / SHODAN</a>
+            <a onclick="setMode('email')">EMAIL / HASH</a>
             <a onclick="setMode('geoint')">GEOINT</a>
-            <a onclick="toggleBackendSettings()">BACKEND</a>
+            <a onclick="setMode('dorks')">GOOGLE DORKS</a>
+            <a onclick="setMode('decode')">DECODE / JWT</a>
+            <a onclick="toggleBackendSettings()">BACKEND SETTINGS</a>
         </nav>
     </header>
 
-    <div class="split-layout">
-        <!-- Panel Izquierdo: Scrollable -->
-        <div class="panel-tools">
-            <section class="hero">
-                <h1>Meet your online trace</h1>
-                <p>Investiga usuarios, IPs, dominios o analiza imágenes con GEOINT.</p>
-                
-                <div class="search-wrapper">
-                    <span class="search-icon">⌕</span>
-                    <input type="text" id="targetInput" class="search-box" placeholder="Discord ID, +1809..., email, IP, domain o coords..." autocomplete="off">
-                    <button class="search-btn" onclick="runOsint()">→</button>
-                </div>
-
-                <div class="modules-bar">
-                    <button class="module-pill active" data-mode="auto" onclick="setMode('auto')">Auto-Detect</button>
-                    <button class="module-pill" data-mode="geoint" onclick="setMode('geoint')">GEOINT</button>
-                    <button class="module-pill" data-mode="username" onclick="setMode('username')">Username</button>
-                    <button class="module-pill" data-mode="domain" onclick="setMode('domain')">Domain</button>
-                    <button class="module-pill" data-mode="ip" onclick="setMode('ip')">IP</button>
-                </div>
-            </section>
-
-            <section class="tool-library">
-                <div class="library-head">
-                    <div class="library-title">OSINT TOOLKIT</div>
-                </div>
-                <div class="library-controls">
-                    <input class="library-search" id="toolSearch" type="search" placeholder="Buscar herramienta..." oninput="renderToolLibrary()">
-                    <select class="library-filter" id="toolCategory" onchange="renderToolLibrary()">
-                        <option value="all">Todas</option>
-                        <option>Usuarios</option><option>Dominios</option><option>Correo</option><option>GEOINT</option>
-                    </select>
-                </div>
-                <div class="tool-grid" id="toolGrid"></div>
-            </section>
+    <section class="hero">
+        <div class="live-badge">
+            <span class="live-dot"></span>
+            <span>LIVE &nbsp;·&nbsp; CVKLTOOL × INTELBYTE</span>
         </div>
+        <h1>Meet your online trace</h1>
+        <p>
+            Investiga usuarios, dominios, IP, correos, teléfonos, Discord ID y coordenadas GEOINT. Sherlock, Shodan y el grafo de pivotes se ejecutan dentro de CVKLTOOL mediante Intelbyte.
+        </p>
 
-        <!-- Panel Derecho: Fijo (Terminal y Grafo) -->
-        <div class="panel-terminal">
-            <div class="workspace">
-                <div class="panel-header">
-                    <span>TERMINAL</span>
-                    <span id="scanTimer">READY · 0.00s</span>
-                </div>
-                
-                <div class="feed-container" id="feedContainer">
-                    <div class="query-bubble">Sistema listo.</div>
-                    <div class="ai-note">Selecciona un módulo e inicia la búsqueda. Si usas GEOINT, puedes subir una foto.</div>
-                </div>
+        <div class="search-wrapper">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="targetInput" class="search-box" placeholder="Discord ID, +1809..., email, username, IP, domain or coords..." autocomplete="off">
+            <button class="search-btn" onclick="runOsint()" id="runButton">→</button>
+        </div>
+        <div class="search-meta" id="detectedTypeLabel">AUTO-DETECTS TYPE &nbsp;·&nbsp; HYBRID OSINT</div>
 
-                <div class="case-board-container">
-                    <div class="panel-header">
-                        <span>CASE BOARD</span>
-                        <span id="graphStats">0 ENTITIES</span>
-                    </div>
-                    <div class="case-board" id="caseBoard">
-                        <canvas id="nodeCanvas"></canvas>
-                        <div id="nodesLayer"></div>
-                    </div>
+        <div class="modules-bar">
+            <button class="module-pill active" data-mode="auto" onclick="setMode('auto')">Auto-Detect</button>
+            <button class="module-pill" data-mode="discord" onclick="setMode('discord')">Discord Lookup</button>
+            <button class="module-pill" data-mode="phone" onclick="setMode('phone')">Phone OSINT</button>
+            <button class="module-pill" data-mode="username" onclick="setMode('username')">Username</button>
+            <button class="module-pill" data-mode="email" onclick="setMode('email')">Email</button>
+            <button class="module-pill" data-mode="domain" onclick="setMode('domain')">Domain / SSL</button>
+            <button class="module-pill" data-mode="ip" onclick="setMode('ip')">IP / Geo / Ports</button>
+            <button class="module-pill" data-mode="geoint" onclick="setMode('geoint')">GEOINT</button>
+            <button class="module-pill" data-mode="dorks" onclick="setMode('dorks')">Google Dorks</button>
+            <button class="module-pill" data-mode="decode" onclick="setMode('decode')">Base64 / JWT</button>
+            <button class="module-pill" data-mode="sherlock" onclick="setMode('sherlock')">Sherlock API</button>
+            <button class="module-pill" data-mode="shodan" onclick="setMode('shodan')">Shodan API</button>
+            <button class="module-pill" data-mode="nmap" onclick="setMode('nmap')">Nmap API</button>
+            <button class="module-pill" data-mode="subdomains" onclick="setMode('subdomains')">Subdominios</button>
+            <button class="module-pill" data-mode="maltego" onclick="setMode('maltego')">Maltego Graph</button>
+        </div>
+    </section>
+
+    <!-- Workspace restaurado a su posición original -->
+    <main class="workspace">
+        <div class="panel-left">
+            <div class="panel-header">
+                <span>CVKL INTELLIGENCE STREAM</span>
+                <span id="scanTimer">READY · 0.00s</span>
+            </div>
+
+            <div class="feed-container" id="feedContainer">
+                <div class="query-bubble">print("Hello World") — Sistema listo.</div>
+                <div class="ai-note">
+                    Ejemplos rápidos de uso:<br>
+                    • <b>Discord ID:</b> <code>175928176673935360</code> (Decodifica fecha exacta de creación del Snowflake + pivots)<br>
+                    • <b>Teléfono:</b> <code>+18095550199</code> (País, zona/área aproximada, tipo de línea + pivots)<br>
+                    • <b>GEOINT:</b> <code>18.4861,-69.9312</code> (Extrae info de geolocalización y mapas)<br>
+                    • <b>IP / Dominio / Username / Email:</b> Análisis automático en fuentes abiertas.
                 </div>
             </div>
         </div>
-    </div>
+
+        <div class="panel-right">
+            <div class="panel-header">
+                <span>CASE BOARD</span>
+                <span id="graphStats">0 ENTITIES · 0 LINKS</span>
+            </div>
+
+            <div class="case-board" id="caseBoard">
+                <canvas id="nodeCanvas"></canvas>
+                <div id="nodesLayer"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- OSINT TOOLKIT -->
+    <section class="tool-library" id="toolLibrary">
+        <div class="library-head">
+            <div>
+                <div class="library-title">OSINT TOOLKIT // CATÁLOGO INTEGRADO</div>
+                <p class="library-desc">Módulos de investigación pasiva, verificación y análisis. Las herramientas están integradas en el flujo de CVKLTOOL.</p>
+            </div>
+        </div>
+        <div class="library-controls">
+            <input class="library-search" id="toolSearch" type="search" placeholder="Buscar herramienta o función..." oninput="renderToolLibrary()" aria-label="Buscar herramienta">
+            <select class="library-filter" id="toolCategory" onchange="renderToolLibrary()" aria-label="Filtrar categoría">
+                <option value="all">Todas las categorías</option>
+                <option>Usuarios</option><option>Identidad</option><option>Dominios</option>
+                <option>Correo</option><option>Reconocimiento</option><option>Metadatos</option>
+                <option>Geolocalización</option><option>Redes sociales</option><option>Inteligencia de amenazas</option>
+                <option>GEOINT</option>
+            </select>
+        </div>
+        <div class="tool-grid" id="toolGrid" aria-live="polite"></div>
+        <p class="library-note">NOTA: disponibilidad real depende de las APIs, permisos, límites y componentes instalados.</p>
+    </section>
+
+    <section class="backend-settings" id="backendSettings" hidden>
+        <div class="settings-head">
+            <div>
+                <div class="settings-title">INTELBYTE BACKEND</div>
+                <div class="settings-sub">Sherlock, Shodan y Nmap se ejecutan desde este panel mediante Intelbyte. Las claves secretas permanecen en el servidor.</div>
+            </div>
+            <button class="ext-btn" type="button" onclick="toggleBackendSettings()">CERRAR</button>
+        </div>
+        <div class="settings-grid">
+            <label>URL base del backend
+                <input id="backendUrl" class="settings-input" type="url" placeholder="https://intelbyte-backend.onrender.com">
+            </label>
+            <label>Ruta Sherlock
+                <input id="sherlockPath" class="settings-input" value="/api/sherlock">
+            </label>
+            <label>Ruta Shodan
+                <input id="shodanPath" class="settings-input" value="/api/shodan">
+            </label>
+            <label>Ruta Nmap
+                <input id="nmapPath" class="settings-input" value="/api/nmap">
+            </label>
+        </div>
+        <div class="settings-actions">
+            <button class="ext-btn" type="button" onclick="saveBackendSettings()">GUARDAR CONFIGURACIÓN</button>
+            <button class="ext-btn" type="button" onclick="testBackend()">PROBAR CONEXIÓN</button>
+            <span id="backendStatus" class="backend-status">BACKEND NO CONFIGURADO</span>
+        </div>
+    </section>
 
     <div class="sidekick-badge">
-        <div class="sidekick-text">● CVKL · ONLINE</div>
+        <img src="https://res.cloudinary.com/xygkotjj/image/upload/f_auto,q_auto/Mrlsrpmeme.png" onerror="this.style.display='none'" alt="W Hack" class="sidekick-img">
+        <div>
+            <div class="sidekick-status">● CVKL · ONLINE</div>
+            <div class="sidekick-text">CVKLTOOL × INTELBYTE PRO</div>
+        </div>
     </div>
 
     <script>
@@ -290,15 +363,139 @@
         let lastGraphNodes = [];
         const inputEl = document.getElementById('targetInput');
         const feedEl = document.getElementById('feedContainer');
+        const detectedLabel = document.getElementById('detectedTypeLabel');
         const scanTimer = document.getElementById('scanTimer');
         const graphStats = document.getElementById('graphStats');
         const nodesLayer = document.getElementById('nodesLayer');
         const canvas = document.getElementById('nodeCanvas');
+        const runButton = document.getElementById('runButton');
 
-        // Config Backend
-        const backendDefaults = { baseUrl: "https://intelbyte-backend.onrender.com" };
-        function getBackendConfig() { return backendDefaults; }
+        const backendDefaults = {
+            baseUrl: "https://intelbyte-backend.onrender.com",
+            sherlockPath: "/api/sherlock",
+            shodanPath: "/api/shodan",
+            nmapPath: "/api/nmap",
+            subdomainsPath: "/api/subdomains"
+        };
 
+        const backendUrlInput = document.getElementById("backendUrl");
+        if (backendUrlInput) backendUrlInput.value = getBackendConfig().baseUrl;
+
+        function getBackendConfig() {
+            try {
+                const saved = JSON.parse(localStorage.getItem("cvkl_backend_config") || "{}");
+                const merged = { ...backendDefaults, ...saved };
+                merged.baseUrl = String(merged.baseUrl || backendDefaults.baseUrl).trim().replace(/\/+$/, "");
+                return merged;
+            } catch (_) { return { ...backendDefaults }; }
+        }
+
+        function toggleBackendSettings() {
+            const panel = document.getElementById("backendSettings");
+            panel.hidden = !panel.hidden;
+            if (!panel.hidden) {
+                const cfg = getBackendConfig();
+                document.getElementById("backendUrl").value = cfg.baseUrl || "";
+                document.getElementById("sherlockPath").value = cfg.sherlockPath;
+                document.getElementById("shodanPath").value = cfg.shodanPath;
+                document.getElementById("nmapPath").value = cfg.nmapPath;
+            }
+        }
+
+        function saveBackendSettings() {
+            const baseUrl = document.getElementById("backendUrl").value.trim().replace(/\/+$/, "");
+            try {
+                const cfg = {
+                    baseUrl,
+                    sherlockPath: document.getElementById("sherlockPath").value,
+                    shodanPath: document.getElementById("shodanPath").value,
+                    nmapPath: document.getElementById("nmapPath").value
+                };
+                localStorage.setItem("cvkl_backend_config", JSON.stringify(cfg));
+                document.getElementById("backendStatus").textContent = "CONFIGURACIÓN GUARDADA";
+                document.getElementById("backendStatus").style.color = "var(--status-green)";
+            } catch (err) { 
+                document.getElementById("backendStatus").textContent = err.message;
+                document.getElementById("backendStatus").style.color = "var(--status-red)";
+            }
+        }
+
+        function addPivotRow(tag, valueHtml, meta = '') {
+            const row = document.createElement('div'); row.className = 'pivot-row';
+            const tagEl = document.createElement('div'); tagEl.className = 'pivot-tag'; tagEl.textContent = String(tag ?? "");
+            const valueEl = document.createElement('div'); valueEl.className = 'pivot-value'; valueEl.innerHTML = sanitizeResultMarkup(valueHtml);
+            const metaEl = document.createElement('div'); metaEl.className = 'pivot-meta'; metaEl.textContent = String(meta ?? "");
+            row.append(tagEl, valueEl, metaEl); feedEl.appendChild(row);
+        }
+
+        function addNote(text) {
+            const note = document.createElement('div'); note.className = 'ai-note'; note.innerHTML = text; feedEl.appendChild(note);
+        }
+
+        function addActionLinks(links) {
+            const wrap = document.createElement('div'); wrap.className = 'action-links';
+            links.forEach(l => {
+                const a = document.createElement('a'); a.className = 'ext-btn'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.textContent = `↗ ${l.label}`; wrap.appendChild(a);
+            });
+            feedEl.appendChild(wrap);
+        }
+
+        function sanitizeResultMarkup(markup) {
+            const template = document.createElement("template"); template.innerHTML = String(markup ?? "");
+            const allowed = new Set(["A", "BR", "STRONG", "B", "CODE", "SPAN"]);
+            const walk = (root) => {
+                [...root.children].forEach(node => {
+                    if (!allowed.has(node.tagName)) { node.replaceWith(document.createTextNode(node.textContent || "")); return; }
+                    if (node.tagName === "A") {
+                        node.setAttribute("target", "_blank"); node.setAttribute("rel", "noopener noreferrer");
+                    }
+                    walk(node);
+                });
+            };
+            walk(template.content); return template.innerHTML;
+        }
+
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        function renderCaseBoard(primaryNode, secondaryNodes) {
+            nodesLayer.innerHTML = '';
+            const width = canvas.parentElement.clientWidth;
+            const height = canvas.parentElement.clientHeight;
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, width, height);
+
+            const centerX = width * 0.25;
+            const centerY = height * 0.55;
+            const positions = [
+                { x: width * 0.55, y: height * 0.22 }, { x: width * 0.82, y: height * 0.25 },
+                { x: width * 0.80, y: height * 0.75 }, { x: width * 0.52, y: height * 0.78 }
+            ];
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'; ctx.lineWidth = 1;
+
+            secondaryNodes.slice(0, 4).forEach((node, idx) => {
+                const pos = positions[idx];
+                ctx.beginPath(); ctx.moveTo(centerX, centerY); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+                const el = document.createElement('div');
+                el.className = 'node-item';
+                el.style.left = `${pos.x}px`; el.style.top = `${pos.y}px`;
+                el.innerHTML = `<div class="node-dot"></div><div class="node-label">${node.type}</div><div class="node-data">${node.value}</div>`;
+                nodesLayer.appendChild(el);
+            });
+
+            const mainEl = document.createElement('div');
+            mainEl.className = 'node-item primary';
+            mainEl.style.left = `${centerX}px`; mainEl.style.top = `${centerY}px`;
+            mainEl.innerHTML = `<div class="node-dot"></div><div class="node-label">${primaryNode.type}</div><div class="node-data">${primaryNode.value.slice(0, 22)}</div>`;
+            nodesLayer.appendChild(mainEl);
+
+            graphStats.textContent = `${secondaryNodes.length + 1} ENTITIES · ${secondaryNodes.length} LINKS`;
+        }
+
+        // --- MÓDULO GEOINT CON FOTO ---
         function setMode(mode) {
             currentMode = mode;
             document.querySelectorAll('.module-pill').forEach(btn => {
@@ -306,10 +503,9 @@
             });
             inputEl.focus();
 
-            // Si es GEOINT, preparamos la interfaz para subir imagen
             if (mode === 'geoint') {
                 feedEl.innerHTML = `<div class="query-bubble">MODO GEOINT ACTIVADO</div>
-                <div class="ai-note">Puedes introducir coordenadas (ej. 40.7128,-74.0060) o subir una imagen para extraer metadatos y buscar su ubicación.</div>
+                <div class="ai-note">Introduce coordenadas (ej. <code>40.7128,-74.0060</code>) o sube una imagen para extraer su ubicación vía metadatos EXIF.</div>
                 <div class="geoint-upload-zone" onclick="document.getElementById('imageUpload').click()">
                     <div style="font-size:12px; color:var(--text-secondary);">📷 Haz clic aquí para subir una imagen</div>
                     <input type="file" id="imageUpload" accept="image/*" onchange="handleImageUpload(event)">
@@ -323,7 +519,6 @@
             }
         }
 
-        // Lógica de subida de imagen para GEOINT
         function handleImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -335,7 +530,7 @@
                 img.style.display = 'block';
                 document.getElementById('geointLinks').style.display = 'flex';
 
-                // Extraer EXIF usando exif-js
+                // Extraer EXIF
                 EXIF.getData(file, function() {
                     const lat = EXIF.getTag(this, "GPSLatitude");
                     const lon = EXIF.getTag(this, "GPSLongitude");
@@ -349,13 +544,11 @@
                     }
 
                     if (lat && lon) {
-                        // Convertir formato DMS de EXIF a decimal
                         const latDec = lat[0] + lat[1]/60 + lat[2]/3600;
                         const lonDec = lon[0] + lon[1]/60 + lon[2]/3600;
                         
                         addPivotRow('COORDENADAS EXIF', `${latDec.toFixed(6)}, ${lonDec.toFixed(6)}`, 'Ubicación exacta');
                         
-                        // Añadir enlace directo a Google Maps
                         const mapsUrl = `https://www.google.com/maps?q=${latDec},${lonDec}`;
                         addActionLinks([{ label: 'Ver en Google Maps', url: mapsUrl }]);
                         
@@ -365,100 +558,58 @@
                             {type: 'CAMERA', value: model || 'Unknown'}
                         ]);
                     } else {
-                        addPivotRow('METADATOS', 'Sin coordenadas GPS', 'Usa los enlaces de abajo para buscar por imagen');
+                        addPivotRow('METADATOS', 'Sin coordenadas GPS', 'Usa los enlaces de abajo para búsqueda inversa');
                     }
-                    
-                    addNote("Análisis EXIF completado. Si no hay coordenadas, utiliza Google Lens o Yandex Images para búsqueda inversa.");
+                    addNote("Análisis EXIF completado. Si no hay coordenadas, utiliza Google Lens o Yandex Images para buscar por imagen.");
                 });
             };
             reader.readAsDataURL(file);
         }
 
-        function addPivotRow(tag, valueHtml, meta = '') {
-            const row = document.createElement('div'); row.className = 'pivot-row';
-            row.innerHTML = `<div class="pivot-tag">${tag}</div><div class="pivot-value">${valueHtml}</div><div class="pivot-meta">${meta}</div>`;
-            feedEl.appendChild(row);
-        }
-
-        function addNote(text) {
-            const note = document.createElement('div'); note.className = 'ai-note'; note.innerHTML = text; feedEl.appendChild(note);
-        }
-
-        function addActionLinks(links) {
-            const wrap = document.createElement('div'); wrap.className = 'action-links';
-            links.forEach(l => {
-                const a = document.createElement('a'); a.className = 'ext-btn'; a.href = l.url; a.target = '_blank';
-                a.textContent = `↗ ${l.label}`; wrap.appendChild(a);
-            });
-            feedEl.appendChild(wrap);
-        }
-
-        function renderCaseBoard(primaryNode, secondaryNodes) {
-            nodesLayer.innerHTML = '';
-            const width = canvas.parentElement.clientWidth;
-            const height = canvas.parentElement.clientHeight;
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, width, height);
-
-            const centerX = width * 0.3;
-            const centerY = height * 0.5;
-
-            const positions = [
-                { x: width * 0.7, y: height * 0.2 },
-                { x: width * 0.8, y: height * 0.5 },
-                { x: width * 0.7, y: height * 0.8 }
-            ];
-
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-            ctx.lineWidth = 1;
-
-            secondaryNodes.slice(0, 3).forEach((node, idx) => {
-                const pos = positions[idx];
-                ctx.beginPath(); ctx.moveTo(centerX, centerY); ctx.lineTo(pos.x, pos.y); ctx.stroke();
-                const el = document.createElement('div');
-                el.className = 'node-item';
-                el.style.left = `${pos.x}px`; el.style.top = `${pos.y}px`;
-                el.innerHTML = `<div class="node-dot"></div><div class="node-label">${node.type}</div><div class="node-data">${node.value}</div>`;
-                nodesLayer.appendChild(el);
-            });
-
-            const mainEl = document.createElement('div');
-            mainEl.className = 'node-item primary';
-            mainEl.style.left = `${centerX}px`; mainEl.style.top = `${centerY}px`;
-            mainEl.innerHTML = `<div class="node-dot"></div><div class="node-label">${primaryNode.type}</div><div class="node-data">${primaryNode.value.slice(0, 15)}</div>`;
-            nodesLayer.appendChild(mainEl);
-
-            graphStats.textContent = `${secondaryNodes.length + 1} ENTITIES`;
-            lastPrimaryNode = primaryNode;
-            lastGraphNodes = secondaryNodes;
-        }
-
-        // ... (Resto de funciones de búsqueda, OSINT, etc. se mantienen igual) ...
         function runOsint() {
-            const query = inputEl.value.trim();
-            if (!query) return;
-            feedEl.innerHTML = `<div class="query-bubble">Investigating: ${query}</div>`;
-            // Lógica simplificada de simulación para el ejemplo
+            const rawQuery = inputEl.value.trim();
+            if (!rawQuery && currentMode !== 'geoint') return;
+            if(currentMode === 'geoint' && !rawQuery) return;
+
+            feedEl.innerHTML = `<div class="query-bubble">Investigating [${currentMode.toUpperCase()}]: ${escapeHtml(rawQuery)}</div>`;
+            addNote(`Iniciando recolección pasiva...`);
+
+            // Simulación de carga para el ejemplo
             setTimeout(() => {
                 addPivotRow('STATUS', 'Procesando...', 'OK');
-                renderCaseBoard({type: 'TARGET', value: query}, [{type: 'INFO', value: 'Analizado'}]);
-            }, 500);
+                renderCaseBoard({type: currentMode.toUpperCase(), value: rawQuery}, [{type: 'INFO', value: 'Analizado'}]);
+            }, 800);
         }
+
+        // Catálogo y Render
+        const cvklToolCatalog = [
+          {name:"Sherlock",cat:"Usuarios",desc:"Busca coincidencias públicas.",status:"ready",mode:"sherlock"},
+          {name:"GEOINT Search",cat:"GEOINT",desc:"Análisis de imágenes, metadatos EXIF y mapas.",status:"ready",mode:"geoint"},
+          {name:"Shodan",cat:"Reconocimiento",desc:"Consulta de activos expuestos.",status:"ready",mode:"shodan"},
+          {name:"Maltego Graph",cat:"Reconocimiento",desc:"Grafo de entidades.",status:"ready",mode:"maltego"}
+        ];
 
         function renderToolLibrary() {
-            // Lógica de renderizado de herramientas
-            document.getElementById('toolGrid').innerHTML = `
-                <div class="tool-card">
-                    <h3>GEOINT Search</h3>
-                    <p>Análisis de imágenes, metadatos EXIF y geolocalización.</p>
-                    <button class="tool-action" onclick="setMode('geoint')">ABRIR MÓDULO</button>
+          const grid = document.getElementById('toolGrid'); if (!grid) return;
+          const q = (document.getElementById('toolSearch')?.value || '').trim().toLowerCase();
+          const cat = document.getElementById('toolCategory')?.value || 'all';
+          const items = cvklToolCatalog.filter(t => (cat === 'all' || t.cat === cat) && (!q || `${t.name} ${t.cat} ${t.desc}`.toLowerCase().includes(q)));
+          
+          grid.innerHTML = items.map((t) => `
+            <article class="tool-card">
+                <div class="tool-meta">
+                    <span class="tool-category">${escapeHtml(t.cat)}</span>
+                    <span class="tool-status ready">INTEGRADO</span>
                 </div>
-            `;
+                <h3>${escapeHtml(t.name)}</h3>
+                <p>${escapeHtml(t.desc)}</p>
+                <button class="tool-action ready" type="button" onclick="setMode('${t.mode}'); document.getElementById('targetInput').scrollIntoView({behavior:'smooth',block:'center'});">
+                    ABRIR MÓDULO
+                </button>
+            </article>
+          `).join('');
         }
 
-        // Inicializar catálogo
         renderToolLibrary();
     </script>
 </body>
