@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Librería para metadatos de imágenes -->
+    <!-- Librería para metadatos EXIF de imágenes -->
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
     
     <style>
@@ -1117,48 +1117,91 @@
             }
         }
 
-        function handleImageUpload(event) {
+        // ==========================================
+        // FIX: PARSEO ROBUSTO DE COORDENADAS EXIF
+        // ==========================================
+        function convertDMSToDD(degrees, minutes, seconds, direction) {
+            let dd = degrees + (minutes / 60) + (seconds / 3600);
+            if (direction === "S" || direction === "W") {
+                dd = dd * -1;
+            }
+            return dd;
+        }
+
+        function getExifCoords(file) {
+            return new Promise((resolve) => {
+                EXIF.getData(file, function() {
+                    const lat = EXIF.getTag(this, "GPSLatitude");
+                    const lon = EXIF.getTag(this, "GPSLongitude");
+                    const latRef = EXIF.getTag(this, "GPSLatitudeRef");
+                    const lonRef = EXIF.getTag(this, "GPSLongitudeRef");
+
+                    if (!lat || !lon) {
+                        resolve(null);
+                        return;
+                    }
+
+                    let latDec, lonDec;
+
+                    if (Array.isArray(lat) && lat.length === 3) {
+                        latDec = convertDMSToDD(lat[0], lat[1], lat[2], latRef || 'N');
+                        lonDec = convertDMSToDD(lon[0], lon[1], lon[2], lonRef || 'E');
+                    } 
+                    else if (typeof lat === 'number') {
+                        latDec = lat;
+                        lonDec = lon;
+                    } else {
+                        resolve(null);
+                        return;
+                    }
+
+                    if (latDec === 0 && lonDec === 0) {
+                        resolve(null);
+                        return;
+                    }
+
+                    resolve({ lat: latDec, lon: lonDec });
+                });
+            });
+        }
+
+        async function handleImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 const img = document.getElementById('geointPreview');
                 img.src = e.target.result;
                 img.style.display = 'block';
                 document.getElementById('geointLinks').style.display = 'flex';
 
-                EXIF.getData(file, function() {
-                    const lat = EXIF.getTag(this, "GPSLatitude");
-                    const lon = EXIF.getTag(this, "GPSLongitude");
-                    const make = EXIF.getTag(this, "Make");
-                    const model = EXIF.getTag(this, "Model");
-                    
-                    addPivotRow('IMAGEN SUBIDA', file.name, `${(file.size / 1024).toFixed(2)} KB`);
-                    
-                    if (make || model) {
-                        addPivotRow('CÁMARA', `${make || ''} ${model || ''}`.trim(), 'EXIF Data');
-                    }
+                addPivotRow('IMAGEN SUBIDA', file.name, `${(file.size / 1024).toFixed(2)} KB`);
+                
+                const make = EXIF.getTag(file, "Make");
+                const model = EXIF.getTag(file, "Model");
+                if (make || model) {
+                    addPivotRow('CÁMARA', `${make || ''} ${model || ''}`.trim(), 'EXIF Data');
+                }
 
-                    if (lat && lon) {
-                        const latDec = lat[0] + lat[1]/60 + lat[2]/3600;
-                        const lonDec = lon[0] + lon[1]/60 + lon[2]/3600;
-                        
-                        addPivotRow('COORDENADAS EXIF', `${latDec.toFixed(6)}, ${lonDec.toFixed(6)}`, 'Ubicación exacta');
-                        
-                        const mapsUrl = `https://www.google.com/maps?q=${latDec},${lonDec}`;
-                        addActionLinks([{ label: 'Ver en Google Maps', url: mapsUrl }]);
-                        
-                        renderCaseBoard({type: 'IMAGE', value: file.name}, [
-                            {type: 'LAT', value: latDec.toFixed(4)},
-                            {type: 'LON', value: lonDec.toFixed(4)},
-                            {type: 'CAMERA', value: model || 'Unknown'}
-                        ]);
-                    } else {
-                        addPivotRow('METADATOS', 'Sin coordenadas GPS', 'Usa los enlaces de abajo para búsqueda inversa');
-                    }
-                    addNote("Análisis EXIF completado. Si no hay coordenadas, utiliza Google Lens o Yandex Images para buscar por imagen.");
-                });
+                const coords = await getExifCoords(file);
+
+                if (coords) {
+                    addPivotRow('COORDENADAS EXIF', `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`, 'Ubicación exacta');
+                    
+                    const mapsUrl = `https://www.google.com/maps?q=${coords.lat},${coords.lon}`;
+                    addActionLinks([{ label: 'Ver en Google Maps', url: mapsUrl }]);
+                    
+                    renderCaseBoard({type: 'IMAGE', value: file.name}, [
+                        {type: 'LAT', value: coords.lat.toFixed(4)},
+                        {type: 'LON', value: coords.lon.toFixed(4)},
+                        {type: 'CAMERA', value: model || 'Unknown'}
+                    ]);
+                    addNote("Análisis EXIF exitoso. Coordenadas válidas encontradas.");
+                } else {
+                    addPivotRow('METADATOS', 'Sin coordenadas GPS válidas', 'Usa los enlaces de abajo');
+                    addNote("La imagen no tiene metadatos GPS válidos o los tiene en 0,0. Usa Google Lens o Yandex para búsqueda inversa.");
+                }
             };
             reader.readAsDataURL(file);
         }
@@ -1262,4 +1305,3 @@
     </script>
 </body>
 </html>
-```
