@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -380,6 +379,40 @@
             margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 16px; 
         }
 
+        /* --- BACKEND SETTINGS --- */
+        .backend-settings { 
+            max-width: 1100px; margin: 18px auto 0; padding: 20px; 
+            border: 1px solid var(--border-highlight); border-radius: 12px; 
+            background: rgba(17,17,20,.96); width: calc(100% - 40px); 
+        }
+        .settings-head, .settings-actions { 
+            display:flex; justify-content:space-between; align-items:center; 
+            gap:12px; flex-wrap:wrap; 
+        }
+        .settings-title { font:700 12px var(--font-mono); letter-spacing:2px; }
+        .settings-sub { color:var(--text-muted); font:11px/1.6 var(--font-mono); margin-top:6px; }
+        .settings-grid { 
+            display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); 
+            gap:12px; margin:18px 0; 
+        }
+        .settings-grid label { 
+            display:flex; flex-direction:column; gap:7px; 
+            color:var(--text-secondary); font:10px var(--font-mono); 
+            letter-spacing:1px; 
+        }
+        .settings-input { 
+            width:100%; background:#09090b; color:var(--text-primary); 
+            border:1px solid var(--border-color); border-radius:6px; 
+            padding:11px; font:12px var(--font-mono); min-width:0; 
+        }
+        .backend-status { color:var(--status-amber); font:10px var(--font-mono); }
+        .result-json { 
+            white-space:pre-wrap; overflow-wrap:anywhere; background:#09090b; 
+            border:1px solid var(--border-color); border-radius:8px; padding:12px; 
+            color:#d4d4d8; font:11px/1.6 var(--font-mono); max-height:360px; overflow:auto; 
+        }
+        .result-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+
         /* --- RESPONSIVE --- */
         @media (max-width: 900px) { 
             .workspace { grid-template-columns: 1fr; } 
@@ -525,7 +558,7 @@
         <div class="settings-head">
             <div>
                 <div class="settings-title">INTELBYTE BACKEND</div>
-                <div class="settings-sub">Sherlock, Shodan y Nmap se ejecutan desde este panel mediante Intelbyte. Las claves secretas permanecen en el servidor.</div>
+                <div class="settings-sub">Sherlock, Shodan, Nmap y GEOINT se ejecutan desde este panel mediante Intelbyte. Las claves secretas permanecen en el servidor.</div>
             </div>
             <button class="ext-btn" type="button" onclick="toggleBackendSettings()">CERRAR</button>
         </div>
@@ -544,6 +577,9 @@
             </label>
             <label>Ruta Subdominios
                 <input id="subdomainsPath" class="settings-input" value="/api/subdomains">
+            </label>
+            <label>API Key Gemini (GEOINT IA)
+                <input id="geminiKey" class="settings-input" type="password" value="AQ.Ab8RN6JA7R53rnUfkBirJfb7CIZAwZW9ugYsrMWiErDwPF_crw">
             </label>
         </div>
         <div class="settings-actions">
@@ -587,7 +623,8 @@
             sherlockPath: "/api/sherlock",
             shodanPath: "/api/shodan",
             nmapPath: "/api/nmap",
-            subdomainsPath: "/api/subdomains"
+            subdomainsPath: "/api/subdomains",
+            geminiKey: "AQ.Ab8RN6JA7R53rnUfkBirJfb7CIZAwZW9ugYsrMWiErDwPF_crw"
         };
 
         // Inicializar input de URL
@@ -625,6 +662,7 @@
                 document.getElementById("shodanPath").value = cfg.shodanPath;
                 document.getElementById("nmapPath").value = cfg.nmapPath;
                 document.getElementById("subdomainsPath").value = cfg.subdomainsPath;
+                document.getElementById("geminiKey").value = cfg.geminiKey || "";
             }
         }
 
@@ -645,7 +683,8 @@
                     sherlockPath: normalizeApiPath(document.getElementById("sherlockPath").value, "/api/sherlock"),
                     shodanPath: normalizeApiPath(document.getElementById("shodanPath").value, "/api/shodan"),
                     nmapPath: normalizeApiPath(document.getElementById("nmapPath").value, "/api/nmap"),
-                    subdomainsPath: normalizeApiPath(document.getElementById("subdomainsPath").value, "/api/subdomains")
+                    subdomainsPath: normalizeApiPath(document.getElementById("subdomainsPath").value, "/api/subdomains"),
+                    geminiKey: document.getElementById("geminiKey").value.trim()
                 };
                 localStorage.setItem("cvkl_backend_config", JSON.stringify(cfg));
                 setBackendStatus(baseUrl ? "CONFIGURACIÓN GUARDADA" : "FALTA URL DEL BACKEND", baseUrl ? "var(--status-green)" : "var(--status-amber)");
@@ -1103,7 +1142,7 @@
 
             if (mode === 'geoint') {
                 feedEl.innerHTML = `<div class="query-bubble">MODO GEOINT ACTIVADO</div>
-                <div class="ai-note">Introduce coordenadas (ej. <code>40.7128,-74.0060</code>) o sube una imagen para extraer su ubicación vía metadatos EXIF.</div>
+                <div class="ai-note">Introduce coordenadas (ej. <code>40.7128,-74.0060</code>) o sube una imagen para extraer su ubicación vía metadatos EXIF o IA (Gemini).</div>
                 <div class="geoint-upload-zone" onclick="document.getElementById('imageUpload').click()">
                     <div style="font-size:12px; color:var(--text-secondary);">📷 Haz clic aquí para subir una imagen</div>
                     <input type="file" id="imageUpload" accept="image/*" onchange="handleImageUpload(event)">
@@ -1112,19 +1151,16 @@
                 <div id="geointLinks" class="action-links" style="display:none;">
                     <a href="https://lens.google.com/" target="_blank" class="ext-btn">↗ Google Lens</a>
                     <a href="https://yandex.com/images/" target="_blank" class="ext-btn">↗ Yandex Images</a>
-                    <a href="https://geospy.ai/" target="_blank" class="ext-btn">↗ GeoSpy AI</a>
                 </div>`;
             }
         }
 
         // ==========================================
-        // FIX: PARSEO ROBUSTO DE COORDENADAS EXIF
+        // LÓGICA DE GEOINT (EXIF + IA GEMINI)
         // ==========================================
         function convertDMSToDD(degrees, minutes, seconds, direction) {
             let dd = degrees + (minutes / 60) + (seconds / 3600);
-            if (direction === "S" || direction === "W") {
-                dd = dd * -1;
-            }
+            if (direction === "S" || direction === "W") dd = dd * -1;
             return dd;
         }
 
@@ -1135,31 +1171,15 @@
                     const lon = EXIF.getTag(this, "GPSLongitude");
                     const latRef = EXIF.getTag(this, "GPSLatitudeRef");
                     const lonRef = EXIF.getTag(this, "GPSLongitudeRef");
-
-                    if (!lat || !lon) {
-                        resolve(null);
-                        return;
-                    }
-
+                    if (!lat || !lon) { resolve(null); return; }
                     let latDec, lonDec;
-
                     if (Array.isArray(lat) && lat.length === 3) {
                         latDec = convertDMSToDD(lat[0], lat[1], lat[2], latRef || 'N');
                         lonDec = convertDMSToDD(lon[0], lon[1], lon[2], lonRef || 'E');
-                    } 
-                    else if (typeof lat === 'number') {
-                        latDec = lat;
-                        lonDec = lon;
-                    } else {
-                        resolve(null);
-                        return;
-                    }
-
-                    if (latDec === 0 && lonDec === 0) {
-                        resolve(null);
-                        return;
-                    }
-
+                    } else if (typeof lat === 'number') {
+                        latDec = lat; lonDec = lon;
+                    } else { resolve(null); return; }
+                    if (latDec === 0 && lonDec === 0) { resolve(null); return; }
                     resolve({ lat: latDec, lon: lonDec });
                 });
             });
@@ -1180,18 +1200,14 @@
                 
                 const make = EXIF.getTag(file, "Make");
                 const model = EXIF.getTag(file, "Model");
-                if (make || model) {
-                    addPivotRow('CÁMARA', `${make || ''} ${model || ''}`.trim(), 'EXIF Data');
-                }
+                if (make || model) addPivotRow('CÁMARA', `${make || ''} ${model || ''}`.trim(), 'EXIF Data');
 
                 const coords = await getExifCoords(file);
 
                 if (coords) {
                     addPivotRow('COORDENADAS EXIF', `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`, 'Ubicación exacta');
-                    
                     const mapsUrl = `https://www.google.com/maps?q=${coords.lat},${coords.lon}`;
                     addActionLinks([{ label: 'Ver en Google Maps', url: mapsUrl }]);
-                    
                     renderCaseBoard({type: 'IMAGE', value: file.name}, [
                         {type: 'LAT', value: coords.lat.toFixed(4)},
                         {type: 'LON', value: coords.lon.toFixed(4)},
@@ -1199,8 +1215,64 @@
                     ]);
                     addNote("Análisis EXIF exitoso. Coordenadas válidas encontradas.");
                 } else {
-                    addPivotRow('METADATOS', 'Sin coordenadas GPS válidas', 'Usa los enlaces de abajo');
-                    addNote("La imagen no tiene metadatos GPS válidos o los tiene en 0,0. Usa Google Lens o Yandex para búsqueda inversa.");
+                    const cfg = getBackendConfig();
+                    if (!cfg.geminiKey) {
+                        addPivotRow('METADATOS', 'Sin coordenadas GPS', 'Se requiere API Key de Gemini para IA');
+                        addNote("La imagen no tiene GPS. Para usar el escaneo IA (sol, calles, piso), configura una API Key de Gemini en Backend Settings.");
+                        return;
+                    }
+
+                    addNote("Sin EXIF. Iniciando escaneo de IA (Gemini) buscando sol, calles, arquitectura...");
+                    addPivotRow('ESTADO', 'Analizando imagen con IA...', 'Gemini 1.5 Flash');
+
+                    try {
+                        const base64Data = e.target.result.split(',')[1];
+                        
+                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${cfg.geminiKey}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{
+                                    parts: [
+                                        { text: "Analiza esta imagen como un experto en geolocalización (GEOINT). Basándote en la posición del sol, la arquitectura, los letreros, el tipo de calle, el piso, la vegetación o cualquier detalle, dime la ubicación más probable. Responde con: 1) País, 2) Provincia/Estado, 3) Ciudad, 4) Calle/Zona aproximada, 5) Coordenadas (lat, lon) si es posible. Si no estás seguro, da tu mejor estimación." },
+                                        { inline_data: { mime_type: file.type, data: base64Data } }
+                                    ]
+                                }]
+                            })
+                        });
+
+                        const data = await response.json();
+                        if (data.error) throw new Error(data.error.message);
+
+                        const aiText = data.candidates[0].content.parts[0].text;
+                        const cleanText = aiText.replace(/\*\*/g, '').replace(/\n/g, '<br>');
+                        
+                        addPivotRow('IA GEOINT', 'Análisis Completado', 'Gemini Vision');
+                        addNote(`<b>Resultado del escaneo IA:</b><br>${cleanText}`);
+                        
+                        const coordMatch = aiText.match(/([-+]?\d{1,2}\.\d+)[^\d-]+([-+]?\d{1,3}\.\d+)/);
+                        if (coordMatch) {
+                            const lat = parseFloat(coordMatch[1]);
+                            const lon = parseFloat(coordMatch[2]);
+                            if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                                addActionLinks([{ label: 'Ver en Google Maps (Estimado)', url: `https://www.google.com/maps?q=${lat},${lon}` }]);
+                                renderCaseBoard({type: 'IMAGE IA', value: file.name}, [
+                                    {type: 'LAT', value: lat.toFixed(4)},
+                                    {type: 'LON', value: lon.toFixed(4)},
+                                    {type: 'PAIS', value: 'Estimado por IA'}
+                                ]);
+                            }
+                        } else {
+                             renderCaseBoard({type: 'IMAGE IA', value: file.name}, [
+                                {type: 'RESULTADO', value: 'Análisis de texto'},
+                                {type: 'MOTOR', value: 'Gemini Vision'}
+                            ]);
+                        }
+
+                    } catch (err) {
+                        addPivotRow('ERROR IA', err.message, 'Verifica tu API Key de Gemini');
+                        addNote("Hubo un error al conectar con la IA. Revisa tu clave o tu conexión.");
+                    }
                 }
             };
             reader.readAsDataURL(file);
